@@ -1,6 +1,6 @@
 // Cloudflare Workers config: serve the static site from `dist/` (no server code).
 {
-  "name": "sszshop",
+  "name": "sszshop-com",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist",
