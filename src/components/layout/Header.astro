@@ -1,0 +1,239 @@
+---
+import { Menu, Search, ShoppingBag, X } from '@lucide/astro';
+import Logo from '@/components/brand/Logo.astro';
+import ThemeSwitch from '@/islands/ThemeSwitch';
+import { categories, tintStyle } from '@/data/categories';
+
+const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isCurrent = (href: string) => currentPath === href || currentPath.startsWith(`${href}/`);
+---
+
+<header class="site-header sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur-md">
+  <div class="container-page flex h-16 items-center gap-3 sm:gap-4">
+    <Logo />
+
+    <form
+      action="/search"
+      method="get"
+      role="search"
+      class="ml-auto hidden max-w-md flex-1 md:flex lg:ml-8"
+    >
+      <label for="header-search" class="sr-only">
+        Search products
+      </label>
+      <div class="relative w-full">
+        <Search
+          aria-hidden="true"
+          class="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted"
+        />
+        <input
+          id="header-search"
+          name="q"
+          type="search"
+          placeholder="Search power banks, trimmers, perfume…"
+          autocomplete="off"
+          class="h-11 w-full rounded-full border border-line bg-surface pr-4 pl-10 text-[0.95rem] text-ink placeholder:text-muted focus:border-primary focus:outline-none"
+        />
+      </div>
+    </form>
+
+    <div class="ml-auto flex items-center gap-1.5 sm:gap-2 md:ml-0">
+      <a
+        href="/search"
+        class="inline-flex size-11 items-center justify-center rounded-full text-ink hover:bg-surface-2 md:hidden"
+        aria-label="Search products"
+      >
+        <Search aria-hidden="true" class="size-5" />
+      </a>
+
+      <div class="hidden lg:block">
+        <ThemeSwitch client:idle />
+      </div>
+
+      <!-- Cart button: the cart drawer is wired up in the shopping-flow step. -->
+      <button
+        type="button"
+        class="relative inline-flex size-11 items-center justify-center rounded-full text-ink hover:bg-surface-2"
+        aria-label="Cart, 0 items"
+        data-cart-button
+      >
+        <ShoppingBag aria-hidden="true" class="size-5" />
+        <span
+          class="absolute top-1 right-0.5 hidden min-w-5 rounded-full bg-marigold px-1 text-center text-xs leading-5 font-bold text-on-marigold"
+          data-cart-count
+        >
+          0
+        </span>
+      </button>
+
+      <button
+        type="button"
+        class="inline-flex size-11 items-center justify-center rounded-full text-ink hover:bg-surface-2 lg:hidden"
+        aria-label="Open menu"
+        aria-haspopup="dialog"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        data-menu-open
+      >
+        <Menu aria-hidden="true" class="size-6" />
+      </button>
+    </div>
+  </div>
+
+  <nav aria-label="Categories" class="hidden border-t border-line lg:block">
+    <ul class="container-page flex h-12 items-center gap-1">
+      {categories.map((c) => (
+        <li>
+          <a
+            href={c.href}
+            class:list={[
+              'inline-flex h-9 items-center rounded-full px-3.5 text-[0.95rem] font-medium no-underline transition-colors',
+              isCurrent(c.href)
+                ? 'bg-tint-bg text-tint-ink'
+                : 'text-muted hover:bg-tint-bg hover:text-tint-ink',
+            ]}
+            style={tintStyle(c.slug)}
+            aria-current={isCurrent(c.href) ? 'page' : undefined}
+          >
+            {c.name}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+
+  <!-- Mobile: a horizontal rail of categories under the header. -->
+  <nav aria-label="Categories" class="border-t border-line lg:hidden">
+    <ul class="container-page flex h-12 snap-x items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {categories.map((c) => (
+        <li class="shrink-0 snap-start">
+          <a
+            href={c.href}
+            class="inline-flex h-8 items-center rounded-full bg-tint-bg px-3 text-sm font-semibold whitespace-nowrap text-tint-ink no-underline"
+            style={tintStyle(c.slug)}
+            aria-current={isCurrent(c.href) ? 'page' : undefined}
+          >
+            {c.shortName}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</header>
+
+<dialog
+  id="mobile-menu"
+  class="mobile-menu m-0 ml-auto h-dvh max-h-none w-[min(22rem,88vw)] max-w-none bg-paper p-0 text-ink shadow-lg"
+  aria-label="Menu"
+>
+  <div class="flex h-full flex-col">
+    <div class="flex h-16 items-center justify-between border-b border-line px-4">
+      <Logo size="sm" />
+      <button
+        type="button"
+        class="inline-flex size-11 items-center justify-center rounded-full hover:bg-surface-2"
+        aria-label="Close menu"
+        data-menu-close
+      >
+        <X aria-hidden="true" class="size-6" />
+      </button>
+    </div>
+
+    <nav aria-label="Menu" class="flex-1 overflow-y-auto px-4 py-4">
+      <ul class="flex flex-col gap-1">
+        {categories.map((c) => (
+          <li>
+            <a
+              href={c.href}
+              class="flex min-h-12 items-center gap-3 rounded-[var(--radius)] px-3 font-medium no-underline hover:bg-surface-2"
+              style={tintStyle(c.slug)}
+            >
+              <span class="size-3 rounded-full bg-tint-ink" aria-hidden="true" />
+              {c.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <ul class="mt-4 flex flex-col gap-1 border-t border-line pt-4 text-muted">
+        <li>
+          <a
+            class="flex min-h-11 items-center rounded-[var(--radius)] px-3 no-underline hover:bg-surface-2 hover:text-ink"
+            href="/track-order"
+          >
+            Track your order
+          </a>
+        </li>
+        <li>
+          <a
+            class="flex min-h-11 items-center rounded-[var(--radius)] px-3 no-underline hover:bg-surface-2 hover:text-ink"
+            href="/faq"
+          >
+            Help and FAQ
+          </a>
+        </li>
+        <li>
+          <a
+            class="flex min-h-11 items-center rounded-[var(--radius)] px-3 no-underline hover:bg-surface-2 hover:text-ink"
+            href="/contact"
+          >
+            Contact us
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="border-t border-line px-4 py-4">
+      <p class="mb-2 text-sm font-medium text-muted" aria-hidden="true">
+        Theme
+      </p>
+      <ThemeSwitch client:idle showLabels />
+    </div>
+  </div>
+</dialog>
+
+<script>
+  function initMobileMenu() {
+    const dialog = document.getElementById('mobile-menu') as HTMLDialogElement | null;
+    const openButton = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+    if (!dialog || !openButton || dialog.dataset.bound) return;
+    dialog.dataset.bound = 'true';
+
+    const close = () => dialog.close();
+
+    openButton.addEventListener('click', () => {
+      dialog.showModal();
+      openButton.setAttribute('aria-expanded', 'true');
+    });
+    dialog.addEventListener('close', () => {
+      openButton.setAttribute('aria-expanded', 'false');
+      openButton.focus();
+    });
+    dialog.querySelector('[data-menu-close]')?.addEventListener('click', close);
+    // Tap on the dimmed backdrop closes the menu.
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) close();
+    });
+    dialog.querySelectorAll('a').forEach((link) => link.addEventListener('click', close));
+  }
+
+  document.addEventListener('astro:page-load', initMobileMenu);
+</script>
+
+<style>
+  .mobile-menu::backdrop {
+    background: rgb(7 10 31 / 0.55);
+  }
+
+  .mobile-menu[open] {
+    animation: menu-in 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes menu-in {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+</style>

@@ -1,0 +1,114 @@
+/*
+ * SSZ Shop design tokens. Use colours ONLY through these variables.
+ * Light = "daylight", Dark = "night bazaar". The <html data-theme> attribute,
+ * set by the inline theme script before first paint, picks the set.
+ *
+ * Every text/background pair is checked for WCAG AA (4.5:1) in
+ * tests/unit/contrast.test.ts. If you change a colour, run `npm run test`.
+ */
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  /* Base */
+  --paper: #f5f6fa;
+  --surface: #ffffff;
+  --surface-2: #eceef6;
+  --ink: #141833;
+  --muted: #535878;
+  --line: #e1e4f0;
+  --line-strong: #c4c9de;
+
+  /* Brand */
+  --primary: #2340f5;
+  --primary-hover: #1a32cf;
+  --on-primary: #ffffff;
+  --link: #2340f5;
+  --marigold: #ffb800;
+  --on-marigold: #141833;
+  --focus: #2340f5;
+
+  /* Status */
+  --danger: #b42318;
+  --success: #1b7a3a;
+
+  /* Full-bleed dark band (Flash Sale): navy in both themes */
+  --band: #0d1230;
+  --on-band: #eef0ff;
+  --muted-band: #a9aeda;
+
+  /* Category tints: soft background + strong ink */
+  --cat-trending-bg: #ffe9e3;
+  --cat-trending-ink: #9a2a12;
+  --cat-gadgets-bg: #e3ebff;
+  --cat-gadgets-ink: #1a36c2;
+  --cat-kitchen-bg: #e3f3e1;
+  --cat-kitchen-ink: #22612a;
+  --cat-baby-bg: #fff0da;
+  --cat-baby-ink: #844700;
+  --cat-grooming-bg: #e0f1f3;
+  --cat-grooming-ink: #115b65;
+  --cat-perfume-bg: #f3e8fb;
+  --cat-perfume-ink: #692d96;
+  --cat-wholesale-bg: #eceae4;
+  --cat-wholesale-ink: #4a4334;
+  --cat-flash-sale-bg: #fff3c4;
+  --cat-flash-sale-ink: #6b4700;
+
+  /* Shape and depth */
+  --radius-sm: 0.5rem;
+  --radius: 0.875rem;
+  --radius-lg: 1.375rem;
+  --shadow-sm: 0 1px 2px rgb(20 24 51 / 0.06);
+  --shadow: 0 6px 24px -8px rgb(20 24 51 / 0.18);
+  --shadow-lg: 0 24px 60px -20px rgb(20 24 51 / 0.3);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --paper: #0d1230;
+  --surface: #161c42;
+  --surface-2: #1d2450;
+  --ink: #eef0ff;
+  --muted: #a9aeda;
+  --line: #262e5c;
+  --line-strong: #3a4378;
+
+  --primary: #2340f5;
+  --primary-hover: #3a55ff;
+  --on-primary: #ffffff;
+  --link: #a9b8ff;
+  --marigold: #ffb800;
+  --on-marigold: #141833;
+  --focus: #a9b8ff;
+
+  --danger: #ff9c8f;
+  --success: #7be0a0;
+
+  --band: #070a1f;
+  --on-band: #eef0ff;
+  --muted-band: #a9aeda;
+
+  --cat-trending-bg: #3a1f2a;
+  --cat-trending-ink: #ffb4a0;
+  --cat-gadgets-bg: #1e2a66;
+  --cat-gadgets-ink: #c2cfff;
+  --cat-kitchen-bg: #173a2e;
+  --cat-kitchen-ink: #a8e2ae;
+  --cat-baby-bg: #3a2a1a;
+  --cat-baby-ink: #ffcf94;
+  --cat-grooming-bg: #133a44;
+  --cat-grooming-ink: #9edde6;
+  --cat-perfume-bg: #33205a;
+  --cat-perfume-ink: #ddb8ff;
+  --cat-wholesale-bg: #2b2a3a;
+  --cat-wholesale-ink: #d9d3c4;
+  --cat-flash-sale-bg: #3a3010;
+  --cat-flash-sale-ink: #ffd86b;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow: 0 8px 28px -10px rgb(0 0 0 / 0.55);
+  --shadow-lg: 0 24px 60px -20px rgb(0 0 0 / 0.7);
+}

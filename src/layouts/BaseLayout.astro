@@ -1,0 +1,86 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '@fontsource-variable/bricolage-grotesque/wght.css';
+import '@fontsource/hind-siliguri/latin-400.css';
+import '@fontsource/hind-siliguri/latin-500.css';
+import '@fontsource/hind-siliguri/latin-600.css';
+import displayFontUrl from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url';
+import '@/styles/global.css';
+import Header from '@/components/layout/Header.astro';
+import Footer from '@/components/layout/Footer.astro';
+import { THEME_COLORS, themeInitScript } from '@/lib/theme';
+import { store } from '@/config/store';
+
+interface Props {
+  /** Page title without the store name, e.g. "Kitchen". Omit on the homepage. */
+  title?: string;
+  description?: string;
+  /** Absolute or root-relative Open Graph image. */
+  image?: string;
+  /** Hide from search engines (e.g. checkout, 404). */
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = 'SSZ Shop brings trending gadgets, kitchen tools, baby items, grooming kits and perfume from China to your door, anywhere in Bangladesh. Cash on delivery.',
+  image = '/og-image.png',
+  noindex = false,
+} = Astro.props;
+
+const fullTitle = title ? `${title} · ${store.name}` : `${store.name}: trending finds, delivered`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(image, Astro.site);
+---
+
+<!doctype html>
+<html lang="en" data-theme="light" data-theme-pref="system">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Sets the theme before anything is painted: no flash of the wrong theme. -->
+    <script is:inline set:html={themeInitScript} />
+    <meta name="theme-color" content={THEME_COLORS.light} />
+    <meta name="color-scheme" content="light dark" />
+
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <link rel="preload" href={displayFontUrl} as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={store.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <ClientRouter />
+    <slot name="head" />
+  </head>
+  <body class="flex min-h-dvh flex-col bg-paper text-ink">
+    <a href="#main" class="skip-link">
+      Skip to content
+    </a>
+    <Header />
+    <main id="main" class="flex-1">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      // Turn on gentle colour transitions only after the first paint.
+      const markReady = () =>
+        requestAnimationFrame(() => document.documentElement.classList.add('theme-ready'));
+      markReady();
+      document.addEventListener('astro:after-swap', markReady);
+    </script>
+  </body>
+</html>

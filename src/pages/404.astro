@@ -1,0 +1,32 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Page not found"
+  description="This page does not exist. Head back to the SSZ Shop homepage."
+  noindex
+>
+  <section class="container-page flex flex-col items-start py-20 sm:py-28">
+    <p class="font-display text-7xl font-extrabold tracking-tight text-link sm:text-8xl">404</p>
+    <h1 class="mt-4 text-3xl sm:text-5xl">This box came back empty.</h1>
+    <p class="mt-4 max-w-lg text-lg text-muted">
+      The page you are looking for moved, sold out or never existed. Let us take you somewhere with
+      something inside.
+    </p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a
+        href="/"
+        class="inline-flex h-12 items-center rounded-full bg-primary px-6 font-semibold text-on-primary no-underline hover:bg-primary-hover"
+      >
+        Back to the homepage
+      </a>
+      <a
+        href="/c/trending"
+        class="inline-flex h-12 items-center rounded-full border border-line-strong bg-surface px-6 font-semibold text-ink no-underline hover:border-ink"
+      >
+        See what is trending
+      </a>
+    </div>
+  </section>
+</BaseLayout>

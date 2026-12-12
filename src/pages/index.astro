@@ -1,0 +1,57 @@
+---
+/**
+ * TEMPORARY homepage for the foundation step. The "open box" scroll story,
+ * trending rail, flash sale band and wholesale block replace this next.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { categories, tintStyle } from '@/data/categories';
+---
+
+<BaseLayout>
+  <section class="container-page pt-12 pb-10 sm:pt-20">
+    <p class="inline-flex items-center gap-2 rounded-full bg-marigold px-3 py-1 text-sm font-semibold text-on-marigold">
+      New batch landing soon
+    </p>
+    <h1 class="mt-5 max-w-3xl text-[2.6rem] leading-[1.02] font-extrabold tracking-[-0.035em] sm:text-6xl lg:text-7xl">
+      Every order is a parcel worth opening.
+    </h1>
+    <p class="mt-5 max-w-xl text-lg text-muted">
+      We bring trending gadgets, kitchen helpers, baby essentials, grooming kits and perfume from
+      China in small batches, and deliver them anywhere in Bangladesh. Pay when it arrives.
+    </p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a
+        href="/c/trending"
+        class="inline-flex h-12 items-center rounded-full bg-primary px-6 font-semibold text-on-primary no-underline hover:bg-primary-hover"
+      >
+        Shop what is trending
+      </a>
+      <a
+        href="/flash-sale"
+        class="inline-flex h-12 items-center rounded-full border border-line-strong bg-surface px-6 font-semibold text-ink no-underline hover:border-ink"
+      >
+        See the flash sale
+      </a>
+    </div>
+  </section>
+
+  <section class="container-page pb-8" aria-labelledby="categories-heading">
+    <h2 id="categories-heading" class="text-2xl sm:text-3xl">
+      Shop by category
+    </h2>
+    <ul class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      {categories.map((c) => (
+        <li>
+          <a
+            href={c.href}
+            class="flex h-full min-h-32 flex-col justify-between rounded-[var(--radius-lg)] bg-tint-bg p-4 text-tint-ink no-underline transition-transform hover:-translate-y-0.5 sm:p-5"
+            style={tintStyle(c.slug)}
+          >
+            <span class="font-display text-lg leading-tight font-bold sm:text-xl">{c.name}</span>
+            <span class="mt-3 text-sm leading-snug opacity-90">{c.description}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>

@@ -1,0 +1,8 @@
+# Keep LF line endings everywhere (Prettier expects LF; Windows git would otherwise convert).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.avif binary
+*.woff2 binary
+*.mp4 binary

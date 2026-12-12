@@ -1,0 +1,11 @@
+// Cloudflare Workers config: serve the static site from `dist/` (no server code).
+{
+  "name": "sszshop",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Unknown URLs get our designed 404 page with a real 404 status.
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash",
+  },
+}

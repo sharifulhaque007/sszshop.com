@@ -1,0 +1,60 @@
+---
+/**
+ * SSZ Shop wordmark. TEMPORARY: the real logo is not decided yet.
+ * Every page uses this one component, so swapping in the real logo
+ * (an <img> or inline SVG) here updates the whole site.
+ */
+interface Props {
+  /** Visual size of the wordmark. */
+  size?: 'sm' | 'md' | 'lg';
+  /** Link target. Pass `null` to render without a link. */
+  href?: string | null;
+  class?: string;
+}
+
+const { size = 'md', href = '/', class: className = '' } = Astro.props;
+
+const sizes = {
+  sm: 'text-lg',
+  md: 'text-xl sm:text-2xl',
+  lg: 'text-4xl',
+} as const;
+
+const Tag = href ? 'a' : 'span';
+---
+
+<Tag
+  href={href ?? undefined}
+  class:list={[
+    'logo font-display inline-flex shrink-0 items-center gap-2 whitespace-nowrap leading-none font-extrabold tracking-tight text-ink no-underline',
+    sizes[size],
+    className,
+  ]}
+  aria-label={href ? 'SSZ Shop home' : undefined}
+>
+  <svg
+    class="logo-mark h-[1.15em] w-[1.15em] shrink-0"
+    viewBox="0 0 32 32"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <rect x="1" y="1" width="30" height="30" rx="8" fill="var(--primary)"></rect>
+    <path
+      d="M8 12.5 16 8.5l8 4v9l-8 4-8-4z"
+      fill="none"
+      stroke="#fff"
+      stroke-width="2"
+      stroke-linejoin="round"
+    ></path>
+    <path d="M8 12.5 16 16.5l8-4M16 16.5v9" fill="none" stroke="#fff" stroke-width="2"></path>
+    <path
+      d="M12 10.5l8 4"
+      stroke="var(--marigold)"
+      stroke-width="2.5"
+      stroke-linecap="round"
+    ></path>
+  </svg>
+  <span>
+    SSZ<span class="font-semibold text-muted"> Shop</span>
+  </span>
+</Tag>

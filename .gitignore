@@ -1,0 +1,39 @@
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+
+# environment variables: NEVER commit real secrets
+.env
+.env.*
+!.env.example
+
+# test output
+playwright-report/
+test-results/
+blob-report/
+coverage/
+.lighthouse/
+
+# Cloudflare local state
+.wrangler/
+
+# editors / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# large raw media: keep originals outside the repo (CLAUDE.md section 11)
+*.mov
+*.mp4.raw
+raw-media/
+
+# local Claude Code settings
+.claude/

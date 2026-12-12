@@ -1,0 +1,96 @@
+---
+import Logo from '@/components/brand/Logo.astro';
+import { categories } from '@/data/categories';
+import { store } from '@/config/store';
+
+const year = new Date().getFullYear();
+
+const helpLinks = [
+  { href: '/track-order', label: 'Track your order' },
+  { href: '/shipping-policy', label: 'Shipping policy' },
+  { href: '/return-policy', label: 'Return and refund policy' },
+  { href: '/faq', label: 'FAQ' },
+  { href: '/contact', label: 'Contact us' },
+];
+
+const companyLinks = [
+  { href: '/about', label: 'About SSZ Shop' },
+  { href: '/terms', label: 'Terms of service' },
+  { href: '/privacy', label: 'Privacy policy' },
+];
+---
+
+<footer class="mt-24 border-t border-line bg-surface">
+  <div class="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+    <div class="max-w-sm">
+      <Logo />
+      <p class="mt-4 text-muted">{store.tagline}</p>
+      <p class="mt-4 text-sm text-muted">
+        Cash on delivery all over Bangladesh. Small batches of 50 to 100 pieces, so when it is gone,
+        it is gone.
+      </p>
+    </div>
+
+    <nav aria-labelledby="footer-shop">
+      <h2 id="footer-shop" class="font-sans text-base font-semibold tracking-normal">
+        Shop
+      </h2>
+      <ul class="mt-4 space-y-2.5 text-muted">
+        {categories.map((c) => (
+          <li>
+            <a class="no-underline hover:text-ink hover:underline" href={c.href}>
+              {c.name}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <nav aria-labelledby="footer-help">
+      <h2 id="footer-help" class="font-sans text-base font-semibold tracking-normal">
+        Help
+      </h2>
+      <ul class="mt-4 space-y-2.5 text-muted">
+        {helpLinks.map((l) => (
+          <li>
+            <a class="no-underline hover:text-ink hover:underline" href={l.href}>
+              {l.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div>
+      <nav aria-labelledby="footer-company">
+        <h2 id="footer-company" class="font-sans text-base font-semibold tracking-normal">
+          Company
+        </h2>
+        <ul class="mt-4 space-y-2.5 text-muted">
+          {companyLinks.map((l) => (
+            <li>
+              <a class="no-underline hover:text-ink hover:underline" href={l.href}>
+                {l.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <address class="mt-6 space-y-1 text-sm text-muted not-italic">
+        <p>Phone: {store.phone}</p>
+        <p>WhatsApp: {store.whatsapp}</p>
+        <p>Email: {store.email}</p>
+        <p>{store.address}</p>
+      </address>
+    </div>
+  </div>
+
+  <div class="border-t border-line">
+    <div class="container-page flex flex-col gap-2 py-6 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
+      <p>
+        © {year} {store.name}. All rights reserved.
+      </p>
+      <p>Prices in Bangladeshi taka (৳). Cash on delivery.</p>
+    </div>
+  </div>
+</footer>
