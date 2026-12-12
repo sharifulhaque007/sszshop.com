@@ -103,6 +103,20 @@
 /* Page side padding, shared by .container-page and edge-to-edge rails. */
 :root {
   --page-pad: 1rem;
+  /* Motion tokens. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Press feedback on buttons and pill links. */
+:where(button, a.rounded-full) {
+  transition-property: color, background-color, border-color, box-shadow, transform;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-out);
+}
+:where(button:not(:disabled), a.rounded-full):active {
+  transform: scale(0.97);
 }
 @media (min-width: 40rem) {
   :root {
@@ -156,4 +170,20 @@
   ::view-transition-new(*) {
     animation: none !important;
   }
+}
+
+/* The product picture keeps its name on the product page, so it morphs between pages. */
+.main-art {
+  view-transition-name: product-art;
+}
+
+::view-transition-group(product-art) {
+  animation-duration: 0.45s;
+  animation-timing-function: var(--ease-drawer);
+}
+
+::view-transition-old(product-art),
+::view-transition-new(product-art) {
+  height: 100%;
+  object-fit: cover;
 }

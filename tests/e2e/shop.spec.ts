@@ -33,6 +33,15 @@ test('add a product to the cart from its page', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
+test('quick add on a product card puts it in the cart', async ({ page }) => {
+  await page.goto('/c/gadgets');
+  await page.getByRole('button', { name: 'Add Pocket power bank 20,000 mAh to cart' }).click();
+  // The count updates once the picture has flown into the cart.
+  await expect(page.getByRole('button', { name: 'Cart, 1 item' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Cart, 1 item' })).toBeVisible();
+});
+
 test('saved products show on the wishlist page', async ({ page }) => {
   await page.goto('/wishlist');
   await expect(page.getByText('Nothing saved yet')).toBeVisible();

@@ -11,7 +11,7 @@ const items = flashSaleProducts().slice(0, 4);
   <div class="container-page">
     <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
       <div>
-        <h2 id="flash-heading" class="text-3xl text-on-band sm:text-5xl">
+        <h2 id="flash-heading" class="text-3xl text-on-band sm:text-5xl" data-split-reveal>
           Flash sale
         </h2>
         <p class="mt-2 max-w-md text-muted-band">
@@ -46,7 +46,7 @@ const items = flashSaleProducts().slice(0, 4);
       </div>
     </div>
 
-    <ul class="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-5 lg:grid-cols-4">
+    <ul class="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-5 lg:grid-cols-4" data-rise-in>
       {items.map((p) => (
         <li>
           <ProductCard product={p} onBand />
@@ -64,7 +64,25 @@ const items = flashSaleProducts().slice(0, 4);
 </section>
 
 <script>
+  import { gsap } from 'gsap';
   import { flashSaleEndsAt, pad2, timeLeft } from '@/lib/countdown';
+  import { motionAllowed } from '@/lib/motion';
+
+  /** Change a number tile; with motion on, the old number flips away and the new one drops in. */
+  function setDigit(el: HTMLElement | null, value: string) {
+    if (!el || el.textContent === value) return;
+    if (!motionAllowed() || el.textContent === '--') {
+      el.textContent = value;
+      return;
+    }
+    gsap
+      .timeline()
+      .to(el, { rotationX: -90, duration: 0.14, ease: 'power2.in', transformPerspective: 300 })
+      .add(() => {
+        el.textContent = value;
+      })
+      .fromTo(el, { rotationX: 90 }, { rotationX: 0, duration: 0.3, ease: 'back.out(2.2)' });
+  }
 
   let timer: number | undefined;
 
@@ -86,9 +104,9 @@ const items = flashSaleProducts().slice(0, 4);
         end = flashSaleEndsAt();
         left = timeLeft(end);
       }
-      if (units.h) units.h.textContent = pad2(left.hours);
-      if (units.m) units.m.textContent = pad2(left.minutes);
-      if (units.s) units.s.textContent = pad2(left.seconds);
+      setDigit(units.h, pad2(left.hours));
+      setDigit(units.m, pad2(left.minutes));
+      setDigit(units.s, pad2(left.seconds));
       if (text) text.textContent = `${left.hours} hours and ${left.minutes} minutes left`;
     };
     tick();

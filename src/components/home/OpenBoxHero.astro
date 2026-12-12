@@ -1,34 +1,70 @@
 ---
 /**
- * "The open box" hero. A closed SSZ parcel turns as you scroll, the lid opens
- * and products rise out of it.
+ * "The open box" hero, the signature moment of the site.
  *
- * PLACEHOLDER: the parcel is built with CSS 3D. When the Higgsfield image
- * sequence is ready (public/hero/), the same scroll progress will drive a
- * <canvas> of frames instead. See the script below: `progress` is the hook.
+ * A cobalt SSZ parcel (built with CSS 3D: four walls, four flaps, tape and a
+ * shipping label) floats on the page. As you scroll it turns, the tape splits,
+ * the flaps open one pair at a time, light spills out and six products spring
+ * up out of it. On desktop the parcel also leans toward the mouse.
  *
- * Without motion (reduced motion, data saver, slow connection, no JS) the
- * parcel is shown already open, with every product visible.
+ * PLACEHOLDER: when the Higgsfield image sequence is ready (public/hero/), the
+ * same scroll timeline can draw frames on a <canvas> instead (see the prompts
+ * in public/hero/README.md).
+ *
+ * Without motion (reduced motion, data saver, slow connection, no JS) the CSS
+ * below shows the parcel already open with every product visible.
  */
 import { Banknote, Package, Truck, icons } from '@lucide/astro';
 import { tintStyle, type CategorySlug } from '@/data/categories';
 
 // Final positions of the rising products, in box-widths from the box's top centre.
-const risers: { art: keyof typeof icons; tint: CategorySlug; x: number; y: number }[] = [
-  { art: 'BatteryCharging', tint: 'gadgets', x: -0.8, y: -0.38 },
-  { art: 'Zap', tint: 'grooming', x: -0.52, y: -0.78 },
-  { art: 'SprayCan', tint: 'perfume', x: -0.18, y: -1 },
-  { art: 'Milk', tint: 'baby', x: 0.18, y: -1 },
-  { art: 'Carrot', tint: 'kitchen', x: 0.52, y: -0.78 },
-  { art: 'Speaker', tint: 'trending', x: 0.8, y: -0.38 },
+const risers: {
+  art: keyof typeof icons;
+  tint: CategorySlug;
+  label: string;
+  x: number;
+  y: number;
+}[] = [
+  { art: 'BatteryCharging', tint: 'gadgets', label: 'Power bank', x: -1.02, y: -0.62 },
+  { art: 'Zap', tint: 'grooming', label: 'Trimmer', x: -0.74, y: -0.98 },
+  { art: 'SprayCan', tint: 'perfume', label: 'Perfume', x: -0.28, y: -1.2 },
+  { art: 'Milk', tint: 'baby', label: 'Baby bottle', x: 0.28, y: -1.2 },
+  { art: 'Carrot', tint: 'kitchen', label: 'Chopper', x: 0.74, y: -0.98 },
+  { art: 'Speaker', tint: 'trending', label: 'Speaker', x: 1.02, y: -0.62 },
 ];
+
+// Four walls and four flap hinges, each turned to its side of the box.
+const sides = [
+  { a: 0, name: 'front' },
+  { a: 90, name: 'right' },
+  { a: 180, name: 'back' },
+  { a: 270, name: 'left' },
+] as const;
 ---
 
-<section class="hero" aria-labelledby="hero-title" data-hero>
+<section class="hero relative isolate overflow-x-clip" aria-labelledby="hero-title" data-hero>
+  <!-- Faint parcels drifting in the background (desktop). -->
+  <div class="drifters pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+    <span
+      class="drifter"
+      style="--l: 60%; --t: 12%; --sz: 34px; --r: -14deg"
+      data-drift="-140"
+    ></span>
+    <span
+      class="drifter"
+      style="--l: 92%; --t: 70%; --sz: 52px; --r: 18deg"
+      data-drift="-260"
+    ></span>
+    <span class="drifter" style="--l: 54%; --t: 84%; --sz: 24px; --r: 8deg" data-drift="-90"></span>
+  </div>
+
   <div class="hero-pin" data-hero-pin>
-    <div class="container-page grid items-center gap-6 pt-6 pb-12 lg:min-h-[calc(100svh-7rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10 lg:py-10">
+    <div class="container-page grid items-center gap-6 pt-6 pb-12 lg:min-h-[calc(100svh-7.5rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10 lg:py-10">
       <div class="hero-copy">
-        <p class="inline-flex items-center gap-2 rounded-full bg-marigold px-3 py-1 text-sm font-semibold text-on-marigold">
+        <p
+          class="hero-kicker inline-flex items-center gap-2 rounded-full bg-marigold px-3 py-1 text-sm font-semibold text-on-marigold"
+          data-hero-in
+        >
           This week's batch just landed
         </p>
         <h1
@@ -38,11 +74,11 @@ const risers: { art: keyof typeof icons; tint: CategorySlug; x: number; y: numbe
         >
           Every order is a parcel worth opening.
         </h1>
-        <p class="mt-5 max-w-[34rem] text-lg text-muted">
+        <p class="mt-5 max-w-[34rem] text-lg text-muted" data-hero-in>
           Trending gadgets, kitchen helpers, baby essentials, grooming kits and perfume, imported
           from China in small batches and delivered anywhere in Bangladesh.
         </p>
-        <div class="mt-8 flex flex-wrap gap-3">
+        <div class="mt-8 flex flex-wrap gap-3" data-hero-in>
           <a
             href="/c/trending"
             class="inline-flex h-12 items-center rounded-full bg-primary px-6 font-semibold text-on-primary no-underline hover:bg-primary-hover"
@@ -56,7 +92,7 @@ const risers: { art: keyof typeof icons; tint: CategorySlug; x: number; y: numbe
             See the flash sale
           </a>
         </div>
-        <ul class="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-[0.95rem] text-muted">
+        <ul class="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-[0.95rem] text-muted" data-hero-in>
           <li class="flex items-center gap-2.5">
             <Banknote aria-hidden="true" class="size-5 shrink-0 text-link" />
             Pay cash when it arrives
@@ -74,6 +110,11 @@ const risers: { art: keyof typeof icons; tint: CategorySlug; x: number; y: numbe
 
       <div class="hero-stage" data-hero-stage aria-hidden="true">
         <div class="stage-inner">
+          <div class="glow" data-glow></div>
+          <div class="rays-wrap" data-rays>
+            <div class="rays"></div>
+          </div>
+
           <div class="risers">
             {risers.map((r, i) => {
               const Icon = icons[r.art];
@@ -81,59 +122,98 @@ const risers: { art: keyof typeof icons; tint: CategorySlug; x: number; y: numbe
                 <span
                   class="riser"
                   style={`${tintStyle(r.tint)} --x:${r.x}; --y:${r.y}; --d:${i};`}
+                  data-riser
+                  data-x={r.x}
+                  data-y={r.y}
                 >
-                  <Icon stroke-width={1.6} />
+                  <span class="riser-bob">
+                    <span class="riser-disc">
+                      <Icon stroke-width={1.6} />
+                    </span>
+                    <span class="riser-label">{r.label}</span>
+                  </span>
                 </span>
               );
             })}
           </div>
 
           <div class="scene">
-            <div class="parcel">
-              <div class="face front">
-                <span class="tape-v"></span>
-                <span class="mark">SSZ</span>
-              </div>
-              <div class="face back"></div>
-              <div class="face right"></div>
-              <div class="face left"></div>
-              <div class="face bottom"></div>
-              <div class="inside"></div>
-              <div class="lid-hinge">
-                <div class="lid">
-                  <span class="tape-h"></span>
+            <div class="float">
+              <div class="tilt" data-tilt>
+                <div class="view" data-view>
+                  <div class="parcel" data-parcel>
+                    {sides.map((s) => (
+                      <div class:list={['wall', `wall-${s.name}`]} style={`--a:${s.a}deg`}>
+                        <div class="wall-out">
+                          {s.name === 'front' && (
+                            <>
+                              <span class="tape-v" />
+                              <span class="mark">SSZ</span>
+                            </>
+                          )}
+                          {s.name === 'back' && <span class="tape-v" />}
+                          {s.name === 'right' && (
+                            <span class="label">
+                              <span class="label-brand">SSZ Shop</span>
+                              <span class="label-line" />
+                              <span class="label-line short" />
+                              <span class="label-code" />
+                            </span>
+                          )}
+                        </div>
+                        <div class="wall-in" />
+                      </div>
+                    ))}
+                    <div class="floor"></div>
+                    {sides.map((s) => (
+                      <div
+                        class:list={['hinge', `hinge-${s.name}`]}
+                        style={`--a:${s.a}deg; --dy:${s.a % 180 === 0 ? 0 : 1.5}px`}
+                      >
+                        <div
+                          class="flap"
+                          data-flap={s.a % 180 === 0 ? 'main' : 'side'}
+                          style={`--open:${s.a % 180 === 0 ? -228 : -212}deg`}
+                        >
+                          <div class="flap-out">{s.a % 180 === 0 && <span class="tape-h" />}</div>
+                          <div class="flap-in" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
           </div>
           <div class="floor-shadow"></div>
         </div>
-        <p class="scroll-hint">Scroll to open the box</p>
+        <p class="scroll-hint" data-scroll-hint>
+          Scroll to open the box
+        </p>
       </div>
     </div>
   </div>
 </section>
 
 <style>
-  /* ── Scroll-driven values (defaults = final, fully open state) ───────── */
+  /* ── Size ─────────────────────────────────────────────────────────────── */
   .hero-stage {
-    --ry: 24deg;
-    --lid: 104deg;
-    --rise: 1;
-    --s: clamp(140px, 40vw, 200px);
-    --h: calc(var(--s) * 0.72);
+    --s: clamp(150px, 42vw, 210px);
+    --h: calc(var(--s) * 0.74);
+    /* How far the products spread sideways (tighter on phones so none leave the screen). */
+    --spread: 0.76;
     position: relative;
   }
 
-  :global(.motion-ok) .hero-stage {
-    --ry: -34deg;
-    --lid: 0deg;
-    --rise: 0;
+  @media (min-width: 40rem) {
+    .hero-stage {
+      --spread: 1;
+    }
   }
 
   @media (min-width: 64rem) {
     .hero-stage {
-      --s: clamp(200px, 18vw, 250px);
+      --s: clamp(200px, 18vw, 260px);
     }
   }
 
@@ -142,152 +222,287 @@ const risers: { art: keyof typeof icons; tint: CategorySlug; x: number; y: numbe
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding-top: calc(var(--s) * 1.12);
-    padding-bottom: 1.5rem;
+    padding-top: calc(var(--s) * 1.2);
+    padding-bottom: 1rem;
   }
 
-  /* ── The parcel (CSS 3D) ─────────────────────────────────────────────── */
+  /* ── 3D parcel ────────────────────────────────────────────────────────── */
   .scene {
-    perspective: 1100px;
-    width: var(--s);
-    height: var(--h);
-  }
-
-  .parcel {
     position: relative;
+    z-index: 2;
     width: var(--s);
     height: var(--h);
-    transform-style: preserve-3d;
-    transform: rotateX(-17deg) rotateY(var(--ry));
+    perspective: 1300px;
+    perspective-origin: 50% 0%;
   }
 
-  .face,
-  .inside,
-  .lid {
+  .float,
+  .tilt,
+  .view,
+  .parcel,
+  .wall,
+  .hinge,
+  .flap {
+    transform-style: preserve-3d;
+  }
+
+  .float,
+  .tilt,
+  .view,
+  .parcel {
+    position: absolute;
+    inset: 0;
+  }
+
+  .view {
+    transform: rotateX(-20deg);
+  }
+
+  /* Default (no motion): turned to show the label, flaps open. */
+  .parcel {
+    transform: rotateY(28deg);
+  }
+
+  .wall {
     position: absolute;
     left: 0;
     top: 0;
     width: var(--s);
-  }
-
-  .face {
     height: var(--h);
-    background: #2340f5;
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+    transform: rotateY(var(--a)) translateZ(calc(var(--s) / 2));
   }
 
-  .front {
-    transform: translateZ(calc(var(--s) / 2));
-    background: linear-gradient(160deg, #3350ff, #2340f5 55%, #1d36d8);
-    display: grid;
-    place-items: center;
+  .wall-out,
+  .wall-in,
+  .flap-out,
+  .flap-in {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
   }
 
-  .back {
-    transform: rotateY(180deg) translateZ(calc(var(--s) / 2));
-    background: #1a2fc4;
+  .wall-out {
+    background: linear-gradient(170deg, #3a57ff 0%, #2340f5 55%, #1c35d6 100%);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
   }
 
-  .right {
-    transform: rotateY(90deg) translateZ(calc(var(--s) / 2));
-    background: linear-gradient(160deg, #1d36d8, #162aa8);
+  .wall-right .wall-out,
+  .wall-left .wall-out {
+    background: linear-gradient(170deg, #2141e6 0%, #1a31c4 60%, #152aa8 100%);
   }
 
-  .left {
-    transform: rotateY(-90deg) translateZ(calc(var(--s) / 2));
-    background: #1a30c0;
+  .wall-back .wall-out {
+    background: #1b33c9;
   }
 
-  .bottom {
+  .wall-in {
+    transform: rotateY(180deg);
+    background: linear-gradient(180deg, #0c1a78 0%, #08135a 100%);
+  }
+
+  .floor {
+    position: absolute;
+    left: 0;
+    top: calc(var(--h) - var(--s) / 2);
+    width: var(--s);
     height: var(--s);
-    transform: translateY(calc(var(--h) - var(--s) / 2)) rotateX(90deg);
-    background: #0f1f8a;
+    transform: rotateX(90deg);
+    background: radial-gradient(circle at 50% 50%, #0b1866, #050d40);
   }
 
-  /* Dark inside, visible once the lid lifts. */
-  .inside {
-    height: var(--s);
-    transform: translateY(calc(var(--h) * 0.45 - var(--s) / 2)) rotateX(90deg);
-    background: radial-gradient(circle at 50% 50%, #0b1660, #070f45);
-  }
-
-  .lid-hinge {
+  .hinge {
     position: absolute;
     left: 0;
     top: 0;
     width: var(--s);
     height: 0;
-    transform-style: preserve-3d;
-    transform-origin: top center;
-    transform: translateZ(calc(var(--s) / -2)) rotateX(var(--lid));
+    transform: rotateY(var(--a)) translateZ(calc(var(--s) / 2)) translateY(var(--dy));
   }
 
-  .lid {
-    height: var(--s);
-    transform-origin: top center;
-    transform: rotateX(90deg);
-    background: linear-gradient(135deg, #4a64ff, #2f4bff 60%, #2340f5);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
-  }
-
-  .tape-h {
+  .flap {
     position: absolute;
-    left: 50%;
+    left: 0;
     top: 0;
-    width: 22%;
-    height: 100%;
-    transform: translateX(-50%);
-    background: rgb(255 184 0 / 0.92);
+    width: var(--s);
+    height: calc(var(--s) / 2);
+    transform-origin: top center;
+    transform: rotateX(var(--open));
   }
 
+  .flap-out {
+    background: linear-gradient(180deg, #4560ff 0%, #2f4bff 100%);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  }
+
+  .hinge-right .flap-out,
+  .hinge-left .flap-out {
+    background: linear-gradient(180deg, #2a46f0 0%, #2140e0 100%);
+  }
+
+  .flap-in {
+    transform: rotateX(180deg);
+    background: linear-gradient(180deg, #1b30b8, #12238a);
+  }
+
+  /* Tape runs across the two main flaps and down the front and back walls. */
+  .tape-h,
   .tape-v {
     position: absolute;
     left: 50%;
     top: 0;
-    width: 22%;
-    height: 34%;
+    width: 20%;
     transform: translateX(-50%);
-    background: rgb(255 184 0 / 0.92);
+    background: linear-gradient(90deg, #f0ad00, #ffc533 50%, #f0ad00);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.04);
+  }
+
+  .tape-h {
+    height: 100%;
+  }
+
+  .tape-v {
+    height: 30%;
   }
 
   .mark {
-    margin-top: 18%;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    text-align: center;
     font-family: var(--font-display);
     font-weight: 800;
-    font-size: calc(var(--s) * 0.15);
+    font-size: calc(var(--s) * 0.16);
     letter-spacing: -0.03em;
-    color: rgb(255 255 255 / 0.92);
+    color: rgb(255 255 255 / 0.94);
+  }
+
+  .label {
+    position: absolute;
+    left: 14%;
+    top: 40%;
+    width: 52%;
+    height: 42%;
+    display: flex;
+    flex-direction: column;
+    gap: 7%;
+    padding: 6% 7%;
+    border-radius: 3px;
+    background: #f7f8fc;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+  }
+
+  .label-brand {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: calc(var(--s) * 0.055);
+    line-height: 1;
+    color: #2340f5;
+  }
+
+  .label-line {
+    height: 6%;
+    border-radius: 2px;
+    background: #c9cde0;
+  }
+
+  .label-line.short {
+    width: 60%;
+  }
+
+  .label-code {
+    margin-top: auto;
+    height: 22%;
+    background: repeating-linear-gradient(
+      90deg,
+      #141833 0 2px,
+      transparent 2px 4px,
+      #141833 4px 5px,
+      transparent 5px 8px
+    );
   }
 
   .floor-shadow {
-    width: calc(var(--s) * 1.35);
+    width: calc(var(--s) * 1.45);
     height: calc(var(--s) * 0.16);
-    margin-top: calc(var(--s) * 0.12);
+    margin-top: calc(var(--s) * 0.14);
     border-radius: 50%;
-    background: radial-gradient(closest-side, rgb(13 18 48 / 0.28), transparent);
+    background: radial-gradient(closest-side, rgb(13 18 48 / 0.3), transparent);
   }
 
   :global([data-theme='dark']) .floor-shadow {
-    background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent);
+    background: radial-gradient(closest-side, rgb(0 0 0 / 0.6), transparent);
+  }
+
+  /* ── Light spilling out of the open box ──────────────────────────────── */
+  .glow,
+  .rays-wrap {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--s) * 1.2);
+    width: calc(var(--s) * 2.4);
+    height: calc(var(--s) * 2.4);
+    margin-left: calc(var(--s) * -1.2);
+    margin-top: calc(var(--s) * -1.25);
+    pointer-events: none;
+  }
+
+  .glow {
+    z-index: 0;
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      rgb(255 197 51 / 0.55),
+      rgb(255 184 0 / 0.18) 45%,
+      transparent 72%
+    );
+  }
+
+  .rays-wrap {
+    z-index: 1;
+    opacity: 0.55;
+  }
+
+  .rays {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: repeating-conic-gradient(
+      from 0deg,
+      rgb(255 197 51 / 0.32) 0deg 6deg,
+      transparent 6deg 22deg
+    );
+    -webkit-mask-image: radial-gradient(closest-side, #000 18%, transparent 70%);
+    mask-image: radial-gradient(closest-side, #000 18%, transparent 70%);
   }
 
   /* ── Products rising out of the box ─────────────────────────────────── */
   .risers {
     position: absolute;
     left: 50%;
-    top: calc(var(--s) * 1.12 + var(--h) * 0.12);
+    top: calc(var(--s) * 1.2 + var(--h) * 0.1);
     width: 0;
     height: 0;
-    z-index: 2;
+    z-index: 3;
   }
 
   .riser {
-    /* Each item starts a little later than the one before. */
-    --r: clamp(0, calc((var(--rise) - var(--d) * 0.07) / 0.58), 1);
+    --size: calc(var(--s) * 0.26);
     position: absolute;
-    --size: calc(var(--s) * 0.24);
     left: calc(var(--size) / -2);
     top: calc(var(--size) / -2);
+    width: var(--size);
+    transform: translate(calc(var(--x) * var(--s) * var(--spread)), calc(var(--y) * var(--s)));
+  }
+
+  .riser-bob {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .riser-disc {
     display: grid;
     place-items: center;
     width: var(--size);
@@ -295,37 +510,125 @@ const risers: { art: keyof typeof icons; tint: CategorySlug; x: number; y: numbe
     border-radius: 9999px;
     background: var(--tint-bg);
     color: var(--tint-ink);
-    box-shadow: var(--shadow);
-    opacity: min(1, calc(var(--r) * 2.5));
-    transform: translate3d(
-        calc(var(--x) * var(--s) * var(--r)),
-        calc(var(--y) * var(--s) * var(--r) + (1 - var(--r)) * var(--s) * 0.15),
-        0
-      )
-      scale(calc(0.45 + 0.55 * var(--r)));
+    box-shadow:
+      0 10px 24px -8px rgb(13 18 48 / 0.35),
+      inset 0 0 0 1px rgb(255 255 255 / 0.5);
   }
 
-  .riser :global(svg) {
-    width: 52%;
-    height: 52%;
+  .riser-disc :global(svg) {
+    width: 50%;
+    height: 50%;
+  }
+
+  .riser-label {
+    white-space: nowrap;
+    border-radius: 9999px;
+    background: var(--surface);
+    padding: 0.1rem 0.5rem;
+    font-size: 0.66rem;
+    font-weight: 600;
+    color: var(--ink);
+    box-shadow: 0 1px 3px rgb(13 18 48 / 0.15);
+  }
+
+  /* Comes after the rule above so it wins on wider screens. */
+  @media (min-width: 40rem) {
+    .riser-label {
+      font-size: 0.72rem;
+    }
+  }
+
+  /* ── Background drifters ─────────────────────────────────────────────── */
+  .drifter {
+    display: none;
+    position: absolute;
+    left: var(--l);
+    top: var(--t);
+    width: var(--sz);
+    height: var(--sz);
+    border-radius: 4px;
+    background:
+      linear-gradient(90deg, transparent 40%, rgb(255 184 0 / 0.9) 40% 60%, transparent 60%),
+      #2340f5;
+    opacity: 0.14;
+    transform: rotate(var(--r));
+  }
+
+  @media (min-width: 64rem) {
+    .drifter {
+      display: block;
+    }
   }
 
   .scroll-hint {
     display: none;
   }
 
+  /* ── Motion-only styles (see src/lib/motion.ts) ──────────────────────── */
+  :global(.motion-ok) .float {
+    animation: parcel-float 3.6s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+  }
+
+  :global(.motion-ok) .floor-shadow {
+    animation: shadow-breathe 3.6s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+  }
+
+  :global(.motion-ok) .rays {
+    animation: rays-spin 28s linear infinite;
+  }
+
+  :global(.motion-ok) .riser-bob {
+    animation: riser-bob 2.8s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+    animation-delay: calc(var(--d) * -0.45s);
+  }
+
   :global(.motion-ok) .scroll-hint {
     display: block;
+    margin-top: 0.25rem;
     text-align: center;
     font-size: 0.85rem;
     color: var(--muted);
-    opacity: calc(1 - var(--rise) * 4);
+  }
+
+  @keyframes parcel-float {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-12px);
+    }
+  }
+
+  @keyframes shadow-breathe {
+    from {
+      transform: scale(1);
+      opacity: 1;
+    }
+    to {
+      transform: scale(0.86);
+      opacity: 0.7;
+    }
+  }
+
+  @keyframes rays-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes riser-bob {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-7px);
+    }
   }
 
   /* Headline safety net: if the reveal script never runs, show it anyway. */
   :global(.motion-ok) .hero-title {
     opacity: 0;
-    animation: hero-title-failsafe 0.01s linear 1.4s forwards;
+    animation: hero-title-failsafe 0.01s linear 1.6s forwards;
   }
 
   @keyframes hero-title-failsafe {
@@ -337,45 +640,127 @@ const risers: { art: keyof typeof icons; tint: CategorySlug; x: number; y: numbe
 
 <script>
   import { gsap } from '@/scripts/motion';
-  import type { ScrollTrigger } from 'gsap/ScrollTrigger';
   import { SplitText } from 'gsap/SplitText';
   import { motionAllowed } from '@/lib/motion';
 
   gsap.registerPlugin(SplitText);
 
   let mm: gsap.MatchMedia | null = null;
+  let cleanupPointer: (() => void) | null = null;
 
-  function initHero() {
-    const hero = document.querySelector<HTMLElement>('[data-hero]');
+  function teardown() {
     mm?.revert();
     mm = null;
+    cleanupPointer?.();
+    cleanupPointer = null;
+  }
+
+  function initHero() {
+    teardown();
+    const hero = document.querySelector<HTMLElement>('[data-hero]');
     if (!hero || !motionAllowed()) return;
 
-    const stage = hero.querySelector<HTMLElement>('[data-hero-stage]');
-    const pin = hero.querySelector<HTMLElement>('[data-hero-pin]');
-    const title = hero.querySelector<HTMLElement>('[data-split]');
-    if (!stage || !pin) return;
+    const q = <T extends Element = HTMLElement>(sel: string) => hero.querySelector<T>(sel);
+    const stage = q('[data-hero-stage]');
+    const pin = q('[data-hero-pin]');
+    const view = q('[data-view]');
+    const parcel = q('[data-parcel]');
+    const tilt = q('[data-tilt]');
+    if (!stage || !pin || !view || !parcel || !tilt) return;
 
-    // One-time headline reveal.
+    const mainFlaps = hero.querySelectorAll<HTMLElement>('[data-flap="main"]');
+    const sideFlaps = hero.querySelectorAll<HTMLElement>('[data-flap="side"]');
+    const risers = gsap.utils.toArray<HTMLElement>('[data-riser]', hero);
+    const glow = q('[data-glow]');
+    const rays = q('[data-rays]');
+    const hint = q('[data-scroll-hint]');
+    const boxSize = () => parcel.offsetWidth;
+    const spread = () => Number(getComputedStyle(stage).getPropertyValue('--spread')) || 1;
+
+    // ── One-time entrance: headline words rise, the rest follows. ─────────
+    const title = q('[data-split]');
     if (title) {
       gsap.set(title, { opacity: 1, animation: 'none' });
       const split = SplitText.create(title, { type: 'words', mask: 'words' });
       gsap.from(split.words, {
-        yPercent: 105,
-        duration: 0.8,
-        ease: 'power3.out',
-        stagger: 0.05,
+        yPercent: 110,
+        rotate: 4,
+        duration: 0.9,
+        ease: 'expo.out',
+        stagger: 0.06,
         onComplete: () => split.revert(),
       });
     }
+    gsap.from(hero.querySelectorAll('[data-hero-in]'), {
+      y: 18,
+      opacity: 0,
+      duration: 0.7,
+      ease: 'power3.out',
+      stagger: 0.07,
+      delay: 0.35,
+      clearProps: 'transform,opacity',
+    });
+    // The closed parcel drops onto the page.
+    gsap.from(stage.querySelector('.scene'), {
+      y: -60,
+      opacity: 0,
+      duration: 1.1,
+      ease: 'bounce.out',
+      delay: 0.2,
+      clearProps: 'transform,opacity',
+    });
 
-    // Scroll progress (0 → 1) drives the box. When the Higgsfield frames
-    // arrive, draw frame = Math.round(progress * (frameCount - 1)) here.
+    // ── Scroll story: turn, split the tape, open the flaps, release products.
     const buildTimeline = (trigger: ScrollTrigger.Vars) => {
       const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: trigger });
-      tl.to(stage, { '--ry': '24deg', duration: 0.4 }, 0)
-        .to(stage, { '--lid': '104deg', duration: 0.3, ease: 'power1.inOut' }, 0.28)
-        .to(stage, { '--rise': 1, duration: 0.45 }, 0.5);
+      tl.fromTo(
+        view,
+        { rotationX: -20, scale: 0.92 },
+        { rotationX: -24, scale: 1, duration: 0.45 },
+        0,
+      )
+        .fromTo(
+          parcel,
+          { rotationY: -38 },
+          { rotationY: 28, duration: 0.5, ease: 'power1.inOut' },
+          0,
+        )
+        .fromTo(
+          mainFlaps,
+          { rotationX: -90 },
+          { rotationX: -228, duration: 0.2, ease: 'power2.inOut', stagger: 0.04 },
+          0.3,
+        )
+        .fromTo(
+          sideFlaps,
+          { rotationX: -90 },
+          { rotationX: -212, duration: 0.18, ease: 'power2.inOut', stagger: 0.03 },
+          0.42,
+        )
+        .fromTo(glow, { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1.05, duration: 0.3 }, 0.4)
+        .fromTo(rays, { opacity: 0, scale: 0.5 }, { opacity: 0.55, scale: 1, duration: 0.3 }, 0.45)
+        .fromTo(
+          risers,
+          {
+            x: 0,
+            y: () => boxSize() * 0.25,
+            scale: 0.35,
+            opacity: 0,
+            rotation: (i) => (i % 2 ? 24 : -24),
+          },
+          {
+            x: (i) => Number(risers[i]?.dataset.x ?? 0) * boxSize() * spread(),
+            y: (i) => Number(risers[i]?.dataset.y ?? 0) * boxSize(),
+            scale: 1,
+            opacity: 1,
+            rotation: 0,
+            duration: 0.32,
+            ease: 'back.out(1.8)',
+            stagger: { each: 0.045, from: 'center' },
+          },
+          0.52,
+        );
+      if (hint) tl.to(hint, { opacity: 0, duration: 0.1 }, 0);
       return tl;
     };
 
@@ -386,23 +771,59 @@ const risers: { art: keyof typeof icons; tint: CategorySlug; x: number; y: numbe
       buildTimeline({
         trigger: pin,
         start: () => `top top+=${header?.offsetHeight ?? 0}`,
-        end: '+=110%',
+        end: '+=130%',
         pin: true,
-        scrub: 0.6,
+        scrub: 0.7,
         anticipatePin: 1,
         invalidateOnRefresh: true,
+      });
+
+      // Background parcels drift up at different speeds.
+      hero.querySelectorAll<HTMLElement>('[data-drift]').forEach((el) => {
+        gsap.to(el, {
+          y: Number(el.dataset.drift),
+          rotation: '+=40',
+          ease: 'none',
+          scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true },
+        });
       });
     });
 
     mm.add('(max-width: 63.99rem)', () => {
-      // Phones and tablets: no pinning. The box opens as it scrolls through the screen.
-      buildTimeline({ trigger: stage, start: 'top 85%', end: 'bottom 55%', scrub: 0.5 });
+      // Phones and tablets: the box holds in the middle of the screen while it opens.
+      buildTimeline({
+        trigger: stage,
+        start: 'center 58%',
+        end: '+=90%',
+        pin: true,
+        scrub: 0.5,
+        invalidateOnRefresh: true,
+      });
     });
+
+    // ── Desktop: the parcel leans toward the mouse. ────────────────────────
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      const rotY = gsap.quickTo(tilt, 'rotationY', { duration: 0.9, ease: 'power3.out' });
+      const rotX = gsap.quickTo(tilt, 'rotationX', { duration: 0.9, ease: 'power3.out' });
+      const onMove = (e: PointerEvent) => {
+        const r = hero.getBoundingClientRect();
+        rotY(((e.clientX - r.left) / r.width - 0.5) * 22);
+        rotX(((e.clientY - r.top) / r.height - 0.5) * -12);
+      };
+      const onLeave = () => {
+        rotY(0);
+        rotX(0);
+      };
+      hero.addEventListener('pointermove', onMove);
+      hero.addEventListener('pointerleave', onLeave);
+      cleanupPointer = () => {
+        hero.removeEventListener('pointermove', onMove);
+        hero.removeEventListener('pointerleave', onLeave);
+        gsap.set(tilt, { clearProps: 'transform' });
+      };
+    }
   }
 
   document.addEventListener('astro:page-load', initHero);
-  document.addEventListener('astro:before-swap', () => {
-    mm?.revert();
-    mm = null;
-  });
+  document.addEventListener('astro:before-swap', teardown);
 </script>

@@ -33,11 +33,11 @@ const iconFor: Record<CategorySlug, typeof Flame> = {
 
 <section class="container-page py-14 sm:py-20" aria-labelledby="categories-heading">
   <div class="flex items-end justify-between gap-4">
-    <h2 id="categories-heading" class="text-3xl sm:text-4xl">
+    <h2 id="categories-heading" class="text-3xl sm:text-4xl" data-split-reveal>
       Shop by category
     </h2>
   </div>
-  <ul class="mt-7 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+  <ul class="mt-7 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4" data-drop-in>
     {categories.map((c, i) => {
       const Icon = iconFor[c.slug];
       const count = productsInCategory(c.slug).length;

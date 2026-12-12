@@ -77,8 +77,8 @@ const jsonLd = {
     </nav>
 
     <div class="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-14">
-      <div>
-        <ProductArt product={p} size="lg" class="rounded-[var(--radius-xl,1.5rem)]" />
+      <div data-main-art={p.id}>
+        <ProductArt product={p} size="lg" class="main-art rounded-[var(--radius-xl,1.5rem)]" />
         <p class="mt-3 text-center text-sm text-muted">Real product photos are coming soon.</p>
       </div>
 

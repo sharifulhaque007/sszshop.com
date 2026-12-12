@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { Truck } from '@lucide/astro';
 import OpenBoxHero from '@/components/home/OpenBoxHero.astro';
+import ConveyorBelt from '@/components/home/ConveyorBelt.astro';
 import CategoryGrid from '@/components/home/CategoryGrid.astro';
 import TrendingRail from '@/components/home/TrendingRail.astro';
 import FlashSaleBand from '@/components/home/FlashSaleBand.astro';
@@ -21,6 +23,7 @@ const steps = [
 
 <BaseLayout>
   <OpenBoxHero />
+  <ConveyorBelt />
   <CategoryGrid />
   <TrendingRail />
   <FlashSaleBand />
@@ -28,7 +31,7 @@ const steps = [
   <section class="container-page py-14 sm:py-20" aria-labelledby="new-heading">
     <div class="flex items-end justify-between gap-4">
       <div>
-        <h2 id="new-heading" class="text-3xl sm:text-4xl">
+        <h2 id="new-heading" class="text-3xl sm:text-4xl" data-split-reveal>
           New in this batch
         </h2>
         <p class="mt-2 text-muted">Just unpacked. Small quantities, so they go quickly.</p>
@@ -37,7 +40,10 @@ const steps = [
         Browse everything
       </a>
     </div>
-    <ul class="mt-8 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4">
+    <ul
+      class="mt-8 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4"
+      data-rise-in
+    >
       {newIn.map((p) => (
         <li>
           <ProductCard product={p} />
@@ -50,23 +56,128 @@ const steps = [
 
   <section class="border-t border-line bg-surface py-14 sm:py-20" aria-labelledby="how-heading">
     <div class="container-page">
-      <h2 id="how-heading" class="text-3xl sm:text-4xl">
+      <h2 id="how-heading" class="text-3xl sm:text-4xl" data-split-reveal>
         How ordering works
       </h2>
-      <ol class="mt-9 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-        {steps.map((s, i) => (
-          <li class="relative">
-            <span
-              class="inline-flex size-10 items-center justify-center rounded-full bg-primary font-display text-lg font-bold text-on-primary"
-              aria-hidden="true"
-            >
-              {i + 1}
-            </span>
-            <h3 class="mt-4 font-sans text-lg font-semibold tracking-normal">{s.title}</h3>
-            <p class="mt-1.5 text-muted">{s.body}</p>
-          </li>
-        ))}
-      </ol>
+      <div class="relative mt-9" data-route>
+        <!-- Delivery route: draws itself as you scroll, a van drives along it (desktop). -->
+        <div
+          class="route-line pointer-events-none absolute top-5 left-5 hidden h-0.5 w-[calc(75%+1.5rem)] lg:block"
+          aria-hidden="true"
+        >
+          <span class="route-track absolute inset-0"></span>
+          <span class="route-fill absolute inset-0 origin-left" data-route-fill></span>
+          <span
+            class="route-van absolute -top-[3.4rem] -left-5 inline-flex size-10 items-center justify-center rounded-full bg-marigold text-on-marigold shadow-md"
+            data-route-van
+          >
+            <Truck class="size-5" />
+          </span>
+        </div>
+        <ol class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          {steps.map((s, i) => (
+            <li class="relative">
+              <span
+                class="route-stop relative z-10 inline-flex size-10 items-center justify-center rounded-full bg-primary font-display text-lg font-bold text-on-primary"
+                aria-hidden="true"
+              >
+                {i + 1}
+              </span>
+              <h3 class="mt-4 font-sans text-lg font-semibold tracking-normal">{s.title}</h3>
+              <p class="mt-1.5 text-muted">{s.body}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .route-track {
+    background: repeating-linear-gradient(90deg, var(--line-strong) 0 8px, transparent 8px 14px);
+  }
+  .route-fill {
+    background: var(--primary);
+  }
+  .route-stop {
+    transition:
+      background-color 0.3s var(--ease-out),
+      color 0.3s var(--ease-out),
+      transform 0.3s var(--ease-out);
+  }
+  .route-stop.is-waiting {
+    background: var(--surface-2);
+    color: var(--muted);
+    transform: scale(0.9);
+  }
+  /* Without motion the route is shown complete and the van is hidden. */
+  :global(html:not(.motion-ok)) .route-van {
+    display: none;
+  }
+</style>
+
+<script>
+  import { gsap } from '@/scripts/motion';
+  import { motionAllowed } from '@/lib/motion';
+
+  let mm: gsap.MatchMedia | null = null;
+
+  function initRoute() {
+    mm?.revert();
+    mm = null;
+    const route = document.querySelector<HTMLElement>('[data-route]');
+    const fill = route?.querySelector<HTMLElement>('[data-route-fill]');
+    const van = route?.querySelector<HTMLElement>('[data-route-van]');
+    if (!route || !fill || !van || !motionAllowed()) return;
+    const stops = [...route.querySelectorAll<HTMLElement>('.route-stop')];
+
+    mm = gsap.matchMedia();
+    mm.add('(min-width: 64rem)', () => {
+      const line = fill.parentElement as HTMLElement;
+      stops.forEach((s) => s.classList.add('is-waiting'));
+      gsap.fromTo(
+        fill,
+        { scaleX: 0 },
+        {
+          scaleX: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: route,
+            start: 'top 75%',
+            end: 'bottom 55%',
+            scrub: 0.6,
+            onUpdate: (self) => {
+              // Light up each stop as the van reaches it.
+              stops.forEach((s, i) => {
+                s.classList.toggle('is-waiting', self.progress < i / (stops.length - 1) - 0.02);
+              });
+            },
+          },
+        },
+      );
+      gsap.fromTo(
+        van,
+        { x: 0 },
+        {
+          x: () => line.offsetWidth,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: route,
+            start: 'top 75%',
+            end: 'bottom 55%',
+            scrub: 0.6,
+            invalidateOnRefresh: true,
+          },
+        },
+      );
+      return () => stops.forEach((s) => s.classList.remove('is-waiting'));
+    });
+  }
+
+  document.addEventListener('astro:page-load', initRoute);
+  document.addEventListener('astro:before-swap', () => {
+    mm?.revert();
+    mm = null;
+  });
+</script>

@@ -1,5 +1,5 @@
 ---
-import { Heart, Star } from '@lucide/astro';
+import { Heart, Plus, Star } from '@lucide/astro';
 import ProductArt from './ProductArt.astro';
 import Price from './Price.astro';
 import StockBar from './StockBar.astro';
@@ -26,7 +26,7 @@ const low = p.stock > 0 && p.stock <= LOW_STOCK_THRESHOLD;
   class:list={['product-card group relative flex h-full flex-col', className]}
   data-product-id={p.id}
 >
-  <div class="relative overflow-hidden rounded-[var(--radius-lg)]">
+  <div class="card-media relative overflow-hidden rounded-[var(--radius-lg)]" data-tilt-card>
     <ProductArt
       product={p}
       class="transition-transform duration-500 ease-out group-hover:scale-[1.03]"
@@ -52,6 +52,20 @@ const low = p.stock > 0 && p.stock <= LOW_STOCK_THRESHOLD;
     >
       <Heart aria-hidden="true" class="size-[1.15rem]" />
     </button>
+    {p.stock > 0 && (
+      <button
+        type="button"
+        class="quick-add absolute right-2 bottom-2 z-10 inline-flex size-11 items-center justify-center rounded-full bg-primary text-on-primary shadow-md hover:bg-primary-hover"
+        aria-label={`Add ${p.name} to cart`}
+        data-add-to-cart
+        data-product-id={p.id}
+        data-price={p.price}
+        data-max={Math.min(p.stock, 99)}
+        data-name={p.name}
+      >
+        <Plus aria-hidden="true" class="size-5" stroke-width={2.4} />
+      </button>
+    )}
   </div>
 
   <div class="flex flex-1 flex-col pt-3">

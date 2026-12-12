@@ -9,7 +9,7 @@ const items = trendingProducts();
 <section class="py-12 sm:py-16" aria-labelledby="trending-heading">
   <div class="container-page flex items-end justify-between gap-4">
     <div>
-      <h2 id="trending-heading" class="text-3xl sm:text-4xl">
+      <h2 id="trending-heading" class="text-3xl sm:text-4xl" data-split-reveal>
         Trending this week
       </h2>
       <p class="mt-2 text-muted">The pieces going fastest from the current batch.</p>
@@ -20,6 +20,7 @@ const items = trendingProducts();
   </div>
 
   <div
+    data-slide-in
     class="rail mt-7 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 sm:gap-5"
     role="region"
     aria-label="Trending products, scroll sideways for more"
