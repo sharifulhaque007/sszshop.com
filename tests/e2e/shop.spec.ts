@@ -1,7 +1,10 @@
 import { expect, test } from '@playwright/test';
 import { trackErrors } from './helpers';
 
-test('header links reach wishlist, account, track order and contact', async ({ page, isMobile }) => {
+test('header links reach wishlist, account, track order and contact', async ({
+  page,
+  isMobile,
+}) => {
   await page.goto('/');
   await expect(page.getByRole('link', { name: /^Wishlist, / })).toBeVisible();
   if (!isMobile) {
