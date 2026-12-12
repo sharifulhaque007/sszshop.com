@@ -1,0 +1,144 @@
+---
+/**
+ * Track order (UI only).
+ * TODO(backend): look the order up in Supabase by order number + phone.
+ * For now, any valid entry shows a sample timeline so the design can be reviewed.
+ */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/layout/PageHeader.astro';
+
+const field =
+  'mt-1.5 h-12 w-full rounded-[var(--radius)] border border-line-strong bg-surface px-4 text-ink placeholder:text-muted focus:border-primary focus:outline-none';
+
+const stages = [
+  { title: 'Order placed', note: 'We received your order.' },
+  { title: 'Confirmed by phone', note: 'Our team checked the order and address with you.' },
+  { title: 'Handed to the courier', note: 'Your parcel is on its way.' },
+  { title: 'Delivered', note: 'Pay the rider in cash when it arrives.' },
+];
+---
+
+<BaseLayout title="Track your order" description="See where your SSZ Shop parcel is." noindex>
+  <PageHeader
+    title="Track your order"
+    intro="Enter the order number from your confirmation SMS and the mobile number you ordered with."
+  />
+
+  <div class="container-page grid gap-12 py-10 pb-20 lg:grid-cols-2">
+    <form class="max-w-lg space-y-5" data-track-form novalidate>
+      <div>
+        <label for="order-id" class="font-semibold">
+          Order number
+        </label>
+        <input
+          id="order-id"
+          name="order"
+          type="text"
+          placeholder="SSZ-10234"
+          autocomplete="off"
+          class={field}
+          required
+        />
+      </div>
+      <div>
+        <label for="track-phone" class="font-semibold">
+          Mobile number
+        </label>
+        <input
+          id="track-phone"
+          name="phone"
+          type="tel"
+          inputmode="numeric"
+          autocomplete="tel"
+          placeholder="01XXXXXXXXX"
+          class={field}
+          required
+        />
+      </div>
+      <button
+        type="submit"
+        class="h-12 w-full rounded-full bg-primary font-semibold text-on-primary hover:bg-primary-hover sm:w-auto sm:px-8"
+      >
+        Track order
+      </button>
+      <p class="text-danger" role="alert" data-track-error></p>
+    </form>
+
+    <section aria-labelledby="track-result-title" data-track-result hidden>
+      <h2 id="track-result-title" class="text-2xl" tabindex="-1">
+        Order <span data-track-id></span>
+      </h2>
+      <p class="mt-1 text-sm text-muted">
+        Sample status: live tracking arrives with our order system.
+      </p>
+      <ol class="mt-6">
+        {stages.map((s, i) => (
+          <li class="relative flex gap-4 pb-7 last:pb-0">
+            {i < stages.length - 1 && (
+              <span
+                aria-hidden="true"
+                class:list={[
+                  'absolute top-8 left-[0.9rem] h-[calc(100%-2rem)] w-0.5',
+                  i < 2 ? 'bg-primary' : 'bg-line',
+                ]}
+              />
+            )}
+            <span
+              class:list={[
+                'relative z-10 inline-flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-bold',
+                i < 3
+                  ? 'bg-primary text-on-primary'
+                  : 'border-2 border-line-strong bg-surface text-muted',
+              ]}
+            >
+              {i + 1}
+            </span>
+            <div>
+              <p class:list={['font-semibold', i >= 3 && 'text-muted']}>
+                {s.title}
+                {i === 2 && (
+                  <span class="ml-2 rounded-full bg-marigold px-2 py-0.5 text-xs text-on-marigold">
+                    Now
+                  </span>
+                )}
+              </p>
+              <p class="text-muted">{s.note}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  import { bdPhoneError } from '@/lib/phone';
+
+  function bindTrack() {
+    const form = document.querySelector<HTMLFormElement>('[data-track-form]');
+    if (!form || form.dataset.bound) return;
+    form.dataset.bound = 'true';
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const order = form.querySelector<HTMLInputElement>('#order-id');
+      const phone = form.querySelector<HTMLInputElement>('#track-phone');
+      const error = form.querySelector<HTMLElement>('[data-track-error]');
+      const result = document.querySelector<HTMLElement>('[data-track-result]');
+      const orderValue = order?.value.trim() ?? '';
+      const message = !orderValue
+        ? 'Please enter your order number.'
+        : bdPhoneError(phone?.value ?? '');
+      if (error) error.textContent = message ?? '';
+      if (message || !result) {
+        if (result) result.hidden = true;
+        return;
+      }
+      // TODO(backend): fetch the real order status here.
+      const id = result.querySelector<HTMLElement>('[data-track-id]');
+      if (id) id.textContent = orderValue.toUpperCase();
+      result.hidden = false;
+      result.querySelector<HTMLElement>('h2')?.focus();
+    });
+  }
+  document.addEventListener('astro:page-load', bindTrack);
+</script>

@@ -1,0 +1,39 @@
+---
+/** Wishlist: products saved with the heart button (kept in this browser). */
+import { Heart } from '@lucide/astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/layout/PageHeader.astro';
+import ProductCard from '@/components/product/ProductCard.astro';
+import { products } from '@/data/products';
+---
+
+<BaseLayout title="Your wishlist" description="Products you saved for later." noindex>
+  <PageHeader
+    title="Your wishlist"
+    intro="Tap the heart on any product to keep it here. Your list is saved on this phone or computer."
+  />
+  <section class="container-page py-10 pb-20" aria-label="Saved products">
+    <div data-wishlist-empty class="mx-auto max-w-md py-10 text-center">
+      <span class="mx-auto inline-flex size-16 items-center justify-center rounded-full bg-surface-2 text-muted">
+        <Heart aria-hidden="true" class="size-7" />
+      </span>
+      <p class="mt-5 text-xl font-semibold">Nothing saved yet</p>
+      <p class="mt-2 text-muted">
+        Tap the heart on a product you like and it will wait for you here.
+      </p>
+      <a
+        href="/c/trending"
+        class="mt-6 inline-flex h-12 items-center rounded-full bg-primary px-6 font-semibold text-on-primary no-underline hover:bg-primary-hover"
+      >
+        See what is trending
+      </a>
+    </div>
+    <ul class="grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4">
+      {products.map((p) => (
+        <li data-wishlist-item={p.id} hidden>
+          <ProductCard product={p} />
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>

@@ -1,0 +1,29 @@
+---
+interface Props {
+  title: string;
+  intro?: string;
+  /** Dark full-bleed band instead of the plain page header. */
+  band?: boolean;
+}
+
+const { title, intro, band = false } = Astro.props;
+---
+
+<header class:list={[band ? 'bg-band text-on-band' : 'border-b border-line']}>
+  <div class="container-page py-10 sm:py-14">
+    <nav aria-label="Breadcrumb" class:list={['text-sm', band ? 'text-muted-band' : 'text-muted']}>
+      <a href="/" class:list={[band ? 'text-muted-band' : 'text-muted']}>
+        Home
+      </a>
+      <span aria-hidden="true" class="mx-1.5">
+        /
+      </span>
+      <span aria-current="page">{title}</span>
+    </nav>
+    <h1 class:list={['mt-3 text-4xl sm:text-6xl', band && 'text-on-band']}>{title}</h1>
+    {intro && (
+      <p class:list={['mt-3 max-w-xl text-lg', band ? 'text-muted-band' : 'text-muted']}>{intro}</p>
+    )}
+    <slot />
+  </div>
+</header>

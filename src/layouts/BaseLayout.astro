@@ -9,6 +9,7 @@ import '@/styles/global.css';
 import Header from '@/components/layout/Header.astro';
 import Footer from '@/components/layout/Footer.astro';
 import { THEME_COLORS, themeInitScript } from '@/lib/theme';
+import { motionInitScript } from '@/lib/motion';
 import { store } from '@/config/store';
 
 interface Props {
@@ -40,6 +41,7 @@ const ogImage = new URL(image, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <!-- Sets the theme before anything is painted: no flash of the wrong theme. -->
     <script is:inline set:html={themeInitScript} />
+    <script is:inline set:html={motionInitScript} />
     <meta name="theme-color" content={THEME_COLORS.light} />
     <meta name="color-scheme" content="light dark" />
 
@@ -75,7 +77,17 @@ const ogImage = new URL(image, Astro.site);
       <slot />
     </main>
     <Footer />
+    <div
+      class="toast fixed bottom-4 left-1/2 z-50 max-w-[calc(100%-2rem)] -translate-x-1/2 rounded-full bg-ink px-5 py-3 text-[0.95rem] font-semibold text-paper shadow-lg"
+      role="status"
+      aria-live="polite"
+      data-toast
+      transition:persist
+    ></div>
     <script>
+      import '@/scripts/motion';
+      import '@/scripts/wishlist';
+      import '@/scripts/cart';
       // Turn on gentle colour transitions only after the first paint.
       const markReady = () =>
         requestAnimationFrame(() => document.documentElement.classList.add('theme-ready'));
@@ -84,3 +96,21 @@ const ogImage = new URL(image, Astro.site);
     </script>
   </body>
 </html>
+
+<style>
+  .toast {
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 0.75rem);
+    transition:
+      opacity 0.2s ease,
+      transform 0.2s ease;
+  }
+  .toast[data-show] {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  .toast:empty {
+    padding: 0;
+  }
+</style>

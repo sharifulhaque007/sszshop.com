@@ -1,0 +1,74 @@
+---
+/** Editorial two-column block for resellers and small shops. */
+import { Check } from '@lucide/astro';
+import ProductArt from '@/components/product/ProductArt.astro';
+import { formatTaka } from '@/lib/price';
+import { productUrl, wholesaleProducts } from '@/data/products';
+
+const deals = wholesaleProducts();
+---
+
+<section class="container-page py-14 sm:py-24" aria-labelledby="wholesale-heading">
+  <div class="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+    <div class="lg:sticky lg:top-40 lg:self-start">
+      <h2 id="wholesale-heading" class="text-3xl sm:text-5xl">
+        Sell it in your own shop
+      </h2>
+      <p class="mt-5 max-w-[38ch] text-lg text-muted">
+        Buy our best sellers by the carton at reseller prices. Same products, same quality checks,
+        delivered to your shop or warehouse.
+      </p>
+      <ul class="mt-7 space-y-3">
+        {[
+          'Prices drop the more you buy',
+          'Free delivery inside Dhaka on every carton',
+          'Invoice for your business on request',
+        ].map((line) => (
+          <li class="flex gap-3">
+            <Check aria-hidden="true" class="mt-0.5 size-5 shrink-0 text-success" />
+            <span>{line}</span>
+          </li>
+        ))}
+      </ul>
+      <a
+        href="/wholesale"
+        class="mt-8 inline-flex h-12 items-center rounded-full bg-primary px-6 font-semibold text-on-primary no-underline hover:bg-primary-hover"
+      >
+        See wholesale prices
+      </a>
+    </div>
+
+    <ul class="divide-y divide-line border-y border-line">
+      {deals.map((p) => (
+        <li class="group relative grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-4 py-5 sm:grid-cols-[7rem_minmax(0,1fr)_auto] sm:gap-6">
+          <ProductArt product={p} class="rounded-[var(--radius)]" />
+          <div>
+            <h3 class="font-sans text-lg leading-snug font-semibold tracking-normal">
+              <a
+                href={productUrl(p)}
+                class="text-ink no-underline after:absolute after:inset-0 after:content-[''] group-hover:underline"
+              >
+                {p.name}
+              </a>
+            </h3>
+            <p class="mt-1 text-[0.95rem] text-muted">
+              Order at least {p.wholesale?.minQuantity} pieces. {p.stock} cartons left.
+            </p>
+            <p class="mt-2 sm:hidden">
+              <span class="font-display text-lg font-bold">
+                {formatTaka(p.wholesale?.unitPrice ?? p.price)}
+              </span>
+              <span class="text-sm text-muted"> each</span>
+            </p>
+          </div>
+          <p class="hidden text-right sm:block">
+            <span class="block font-display text-2xl font-bold tracking-tight">
+              {formatTaka(p.wholesale?.unitPrice ?? p.price)}
+            </span>
+            <span class="text-sm text-muted">each, {formatTaka(p.price)} a carton</span>
+          </p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

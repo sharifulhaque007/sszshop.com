@@ -1,0 +1,32 @@
+---
+import { discountPercent, formatTaka } from '@/lib/price';
+
+interface Props {
+  price: number;
+  compareAtPrice?: number | null;
+  size?: 'sm' | 'lg';
+  onBand?: boolean;
+}
+
+const { price, compareAtPrice = null, size = 'sm', onBand = false } = Astro.props;
+const off = discountPercent(price, compareAtPrice);
+---
+
+<p class="flex flex-wrap items-baseline gap-x-2">
+  <span
+    class:list={[
+      'font-display font-bold tracking-tight',
+      size === 'lg' ? 'text-3xl' : 'text-lg',
+      onBand ? 'text-on-band' : 'text-ink',
+    ]}
+  >
+    <span class="sr-only">Price </span>
+    {formatTaka(price)}
+  </span>
+  {off > 0 && compareAtPrice && (
+    <span class:list={['text-sm line-through', onBand ? 'text-muted-band' : 'text-muted']}>
+      <span class="sr-only">Was </span>
+      {formatTaka(compareAtPrice)}
+    </span>
+  )}
+</p>

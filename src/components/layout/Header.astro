@@ -1,12 +1,40 @@
 ---
-import { Menu, Search, ShoppingBag, X } from '@lucide/astro';
+import { Heart, Menu, Phone, Search, ShoppingBag, Truck, User, X } from '@lucide/astro';
 import Logo from '@/components/brand/Logo.astro';
 import ThemeSwitch from '@/islands/ThemeSwitch';
 import { categories, tintStyle } from '@/data/categories';
+import { store } from '@/config/store';
 
 const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isCurrent = (href: string) => currentPath === href || currentPath.startsWith(`${href}/`);
 ---
+
+<div class="utility-bar bg-band text-on-band">
+  <div class="container-page flex h-9 items-center justify-between gap-4 text-[0.82rem]">
+    <p class="flex items-center gap-2">
+      <Truck aria-hidden="true" class="size-4 text-marigold" />
+      <span>Cash on delivery to all 64 districts</span>
+    </p>
+    <nav aria-label="Quick links" class="hidden items-center gap-5 sm:flex">
+      <a class="no-underline hover:underline" href="/track-order">
+        Track order
+      </a>
+      <a class="no-underline hover:underline" href="/faq">
+        Help
+      </a>
+      <a class="no-underline hover:underline" href="/contact">
+        Contact
+      </a>
+      <a
+        class="hidden items-center gap-1.5 no-underline hover:underline md:inline-flex"
+        href={`tel:${store.phone}`}
+      >
+        <Phone aria-hidden="true" class="size-3.5" />
+        {store.phone}
+      </a>
+    </nav>
+  </div>
+</div>
 
 <header class="site-header sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur-md">
   <div class="container-page flex h-16 items-center gap-3 sm:gap-4">
@@ -16,7 +44,7 @@ const isCurrent = (href: string) => currentPath === href || currentPath.startsWi
       action="/search"
       method="get"
       role="search"
-      class="ml-auto hidden max-w-md flex-1 md:flex lg:ml-8"
+      class="mx-auto hidden max-w-xl flex-1 md:flex"
     >
       <label for="header-search" class="sr-only">
         Search products
@@ -37,7 +65,7 @@ const isCurrent = (href: string) => currentPath === href || currentPath.startsWi
       </div>
     </form>
 
-    <div class="ml-auto flex items-center gap-1.5 sm:gap-2 md:ml-0">
+    <div class="ml-auto flex items-center gap-0.5 sm:gap-1 md:ml-0">
       <a
         href="/search"
         class="inline-flex size-11 items-center justify-center rounded-full text-ink hover:bg-surface-2 md:hidden"
@@ -46,7 +74,31 @@ const isCurrent = (href: string) => currentPath === href || currentPath.startsWi
         <Search aria-hidden="true" class="size-5" />
       </a>
 
-      <div class="hidden lg:block">
+      <a
+        href="/wishlist"
+        class="relative inline-flex size-11 items-center justify-center rounded-full text-ink no-underline hover:bg-surface-2"
+        aria-label="Wishlist, 0 items"
+        data-wishlist-link
+      >
+        <Heart aria-hidden="true" class="size-5" />
+        <span
+          class="absolute top-1 right-0.5 min-w-5 rounded-full bg-primary px-1 text-center text-xs leading-5 font-bold text-on-primary"
+          data-wishlist-count
+          hidden
+        >
+          0
+        </span>
+      </a>
+
+      <a
+        href="/account"
+        class="hidden size-11 items-center justify-center rounded-full text-ink no-underline hover:bg-surface-2 sm:inline-flex"
+        aria-label="Your account"
+      >
+        <User aria-hidden="true" class="size-5" />
+      </a>
+
+      <div class="ml-1 hidden lg:block">
         <ThemeSwitch client:idle />
       </div>
 
@@ -177,6 +229,22 @@ const isCurrent = (href: string) => currentPath === href || currentPath.startsWi
             href="/contact"
           >
             Contact us
+          </a>
+        </li>
+        <li>
+          <a
+            class="flex min-h-11 items-center rounded-[var(--radius)] px-3 no-underline hover:bg-surface-2 hover:text-ink"
+            href="/wishlist"
+          >
+            Your wishlist
+          </a>
+        </li>
+        <li>
+          <a
+            class="flex min-h-11 items-center rounded-[var(--radius)] px-3 no-underline hover:bg-surface-2 hover:text-ink"
+            href="/account"
+          >
+            Your account
           </a>
         </li>
       </ul>

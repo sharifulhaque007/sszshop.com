@@ -100,24 +100,27 @@
   }
 }
 
+/* Page side padding, shared by .container-page and edge-to-edge rails. */
+:root {
+  --page-pad: 1rem;
+}
+@media (min-width: 40rem) {
+  :root {
+    --page-pad: 1.5rem;
+  }
+}
+@media (min-width: 80rem) {
+  :root {
+    --page-pad: 2.5rem;
+  }
+}
+
 @layer components {
   .container-page {
     width: 100%;
     max-width: 90rem;
     margin-inline: auto;
-    padding-inline: 1rem;
-  }
-
-  @media (min-width: 40rem) {
-    .container-page {
-      padding-inline: 1.5rem;
-    }
-  }
-
-  @media (min-width: 80rem) {
-    .container-page {
-      padding-inline: 2.5rem;
-    }
+    padding-inline: var(--page-pad);
   }
 
   .skip-link {

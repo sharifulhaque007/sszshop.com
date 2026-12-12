@@ -1,0 +1,238 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { Banknote, Check, Heart, RotateCcw, ShoppingBag, Star, Truck } from '@lucide/astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ProductArt from '@/components/product/ProductArt.astro';
+import Price from '@/components/product/Price.astro';
+import StockBar from '@/components/product/StockBar.astro';
+import ProductGrid from '@/components/product/ProductGrid.astro';
+import { getCategory, tintStyle } from '@/data/categories';
+import { products, productUrl, type Product } from '@/data/products';
+import { LOW_STOCK_THRESHOLD, store } from '@/config/store';
+import { formatTaka } from '@/lib/price';
+
+export const getStaticPaths = (() =>
+  products.map((p) => ({
+    params: { slug: p.slug },
+    props: { product: p },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  product: Product;
+}
+
+const { product: p } = Astro.props;
+const category = getCategory(p.category);
+const related = products.filter((x) => x.category === p.category && x.id !== p.id).slice(0, 4);
+const maxQty = Math.max(1, Math.min(p.stock, 99));
+const low = p.stock > 0 && p.stock <= LOW_STOCK_THRESHOLD;
+
+// Product structured data for search engines.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: p.name,
+  description: p.shortDescription,
+  sku: p.id,
+  brand: { '@type': 'Brand', name: store.name },
+  image: new URL('/og-image.png', Astro.site).toString(),
+  aggregateRating: {
+    '@type': 'AggregateRating',
+    ratingValue: p.rating,
+    reviewCount: p.reviewCount,
+  },
+  offers: {
+    '@type': 'Offer',
+    url: new URL(productUrl(p), Astro.site).toString(),
+    priceCurrency: 'BDT',
+    price: p.price,
+    availability: p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+  },
+};
+---
+
+<BaseLayout title={p.name} description={p.shortDescription}>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} slot="head" />
+  <div class="container-page pt-6 pb-16 sm:pt-10">
+    <nav aria-label="Breadcrumb" class="text-sm text-muted">
+      <a href="/" class="text-muted">
+        Home
+      </a>
+      <span aria-hidden="true" class="mx-1.5">
+        /
+      </span>
+      {category && (
+        <>
+          <a href={category.href} class="text-muted">
+            {category.name}
+          </a>
+          <span aria-hidden="true" class="mx-1.5">
+            /
+          </span>
+        </>
+      )}
+      <span aria-current="page" class="text-ink">
+        {p.name}
+      </span>
+    </nav>
+
+    <div class="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-14">
+      <div>
+        <ProductArt product={p} size="lg" class="rounded-[var(--radius-xl,1.5rem)]" />
+        <p class="mt-3 text-center text-sm text-muted">Real product photos are coming soon.</p>
+      </div>
+
+      <div>
+        {category && (
+          <a
+            href={category.href}
+            class="inline-flex rounded-full bg-tint-bg px-3 py-1 text-sm font-semibold text-tint-ink no-underline"
+            style={tintStyle(p.category)}
+          >
+            {category.name}
+          </a>
+        )}
+        <h1 class="mt-4 text-3xl leading-tight sm:text-5xl">{p.name}</h1>
+        <p class="mt-3 flex items-center gap-1.5 text-muted">
+          <Star aria-hidden="true" class="size-4 fill-marigold text-marigold" />
+          <span>
+            {p.rating.toFixed(1)} out of 5, from {p.reviewCount} reviews
+          </span>
+        </p>
+
+        <div class="mt-6">
+          <Price price={p.price} compareAtPrice={p.compareAtPrice} size="lg" />
+          {p.wholesale && (
+            <p class="mt-1 text-muted">
+              {formatTaka(p.wholesale.unitPrice)} per piece, {p.wholesale.minQuantity} pieces
+            </p>
+          )}
+        </div>
+
+        <p class="mt-5 max-w-prose text-lg">{p.shortDescription}</p>
+
+        <StockBar stock={p.stock} batchSize={p.batchSize} class="mt-6 max-w-md" />
+        {low && (
+          <p class="mt-3 inline-flex rounded-full bg-marigold px-3 py-1 text-sm font-semibold text-on-marigold">
+            Almost gone: only {p.stock} left
+          </p>
+        )}
+
+        <div class="mt-7 flex flex-wrap items-end gap-3">
+          <div>
+            <label for="qty" class="mb-1.5 block text-sm font-semibold">
+              Quantity
+            </label>
+            <div
+              class="inline-flex h-12 items-center rounded-full border border-line-strong bg-surface"
+              data-stepper
+            >
+              <button
+                type="button"
+                class="size-12 rounded-full text-xl"
+                aria-label="Decrease quantity"
+                data-step="-1"
+              >
+                −
+              </button>
+              <input
+                id="qty"
+                type="number"
+                inputmode="numeric"
+                min="1"
+                max={maxQty}
+                value="1"
+                class="w-12 [appearance:textfield] bg-transparent text-center text-lg font-semibold [&::-webkit-inner-spin-button]:appearance-none"
+              />
+              <button
+                type="button"
+                class="size-12 rounded-full text-xl"
+                aria-label="Increase quantity"
+                data-step="1"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-primary px-6 font-semibold text-on-primary hover:bg-primary-hover sm:flex-none"
+            data-add-to-cart
+            data-product-id={p.id}
+            data-price={p.price}
+            data-max={maxQty}
+            data-name={p.name}
+            data-qty-from="#qty"
+            disabled={p.stock === 0}
+          >
+            <ShoppingBag aria-hidden="true" class="size-5" />
+            Add to cart
+          </button>
+          <button
+            type="button"
+            class="inline-flex size-12 items-center justify-center rounded-full border border-line-strong bg-surface text-ink hover:text-danger aria-pressed:text-danger"
+            aria-pressed="false"
+            aria-label={`Save ${p.name} to wishlist`}
+            data-wishlist-toggle={p.id}
+          >
+            <Heart aria-hidden="true" class="size-5" />
+          </button>
+        </div>
+
+        <ul class="mt-8 grid gap-3 border-y border-line py-5 text-[0.95rem] sm:grid-cols-3">
+          <li class="flex items-center gap-2.5">
+            <Banknote aria-hidden="true" class="size-5 shrink-0 text-link" /> Cash on delivery
+          </li>
+          <li class="flex items-center gap-2.5">
+            <Truck aria-hidden="true" class="size-5 shrink-0 text-link" /> 1–4 day delivery
+          </li>
+          <li class="flex items-center gap-2.5">
+            <RotateCcw aria-hidden="true" class="size-5 shrink-0 text-link" /> 7-day returns
+          </li>
+        </ul>
+
+        <h2 class="mt-8 text-xl">What you get</h2>
+        <ul class="mt-3 space-y-2.5">
+          {p.features.map((f) => (
+            <li class="flex gap-3">
+              <Check aria-hidden="true" class="mt-0.5 size-5 shrink-0 text-success" />
+              <span>{f}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    {related.length > 0 && (
+      <section class="mt-20" aria-labelledby="related-heading">
+        <h2 id="related-heading" class="text-2xl sm:text-3xl">
+          More from {category?.name ?? 'this category'}
+        </h2>
+        <ProductGrid products={related} class="mt-7" />
+      </section>
+    )}
+  </div>
+</BaseLayout>
+
+<script>
+  function bindSteppers() {
+    document.querySelectorAll<HTMLElement>('[data-stepper]').forEach((wrap) => {
+      if (wrap.dataset.bound) return;
+      wrap.dataset.bound = 'true';
+      const input = wrap.querySelector<HTMLInputElement>('input');
+      wrap.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!input) return;
+          const max = Number(input.max) || 99;
+          const next = Math.min(
+            max,
+            Math.max(1, (Number(input.value) || 1) + Number(btn.dataset.step)),
+          );
+          input.value = String(next);
+        });
+      });
+    });
+  }
+  document.addEventListener('astro:page-load', bindSteppers);
+</script>

@@ -1,0 +1,408 @@
+---
+/**
+ * "The open box" hero. A closed SSZ parcel turns as you scroll, the lid opens
+ * and products rise out of it.
+ *
+ * PLACEHOLDER: the parcel is built with CSS 3D. When the Higgsfield image
+ * sequence is ready (public/hero/), the same scroll progress will drive a
+ * <canvas> of frames instead. See the script below: `progress` is the hook.
+ *
+ * Without motion (reduced motion, data saver, slow connection, no JS) the
+ * parcel is shown already open, with every product visible.
+ */
+import { Banknote, Package, Truck, icons } from '@lucide/astro';
+import { tintStyle, type CategorySlug } from '@/data/categories';
+
+// Final positions of the rising products, in box-widths from the box's top centre.
+const risers: { art: keyof typeof icons; tint: CategorySlug; x: number; y: number }[] = [
+  { art: 'BatteryCharging', tint: 'gadgets', x: -0.8, y: -0.38 },
+  { art: 'Zap', tint: 'grooming', x: -0.52, y: -0.78 },
+  { art: 'SprayCan', tint: 'perfume', x: -0.18, y: -1 },
+  { art: 'Milk', tint: 'baby', x: 0.18, y: -1 },
+  { art: 'Carrot', tint: 'kitchen', x: 0.52, y: -0.78 },
+  { art: 'Speaker', tint: 'trending', x: 0.8, y: -0.38 },
+];
+---
+
+<section class="hero" aria-labelledby="hero-title" data-hero>
+  <div class="hero-pin" data-hero-pin>
+    <div class="container-page grid items-center gap-6 pt-6 pb-12 lg:min-h-[calc(100svh-7rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10 lg:py-10">
+      <div class="hero-copy">
+        <p class="inline-flex items-center gap-2 rounded-full bg-marigold px-3 py-1 text-sm font-semibold text-on-marigold">
+          This week's batch just landed
+        </p>
+        <h1
+          id="hero-title"
+          class="hero-title mt-5 text-[2.65rem] leading-[0.98] font-extrabold tracking-[-0.04em] sm:text-6xl xl:text-[5.25rem]"
+          data-split
+        >
+          Every order is a parcel worth opening.
+        </h1>
+        <p class="mt-5 max-w-[34rem] text-lg text-muted">
+          Trending gadgets, kitchen helpers, baby essentials, grooming kits and perfume, imported
+          from China in small batches and delivered anywhere in Bangladesh.
+        </p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a
+            href="/c/trending"
+            class="inline-flex h-12 items-center rounded-full bg-primary px-6 font-semibold text-on-primary no-underline hover:bg-primary-hover"
+          >
+            Shop what is trending
+          </a>
+          <a
+            href="/flash-sale"
+            class="inline-flex h-12 items-center rounded-full border border-line-strong bg-surface px-6 font-semibold text-ink no-underline hover:border-ink"
+          >
+            See the flash sale
+          </a>
+        </div>
+        <ul class="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-[0.95rem] text-muted">
+          <li class="flex items-center gap-2.5">
+            <Banknote aria-hidden="true" class="size-5 shrink-0 text-link" />
+            Pay cash when it arrives
+          </li>
+          <li class="flex items-center gap-2.5">
+            <Truck aria-hidden="true" class="size-5 shrink-0 text-link" />
+            Delivery to all 64 districts
+          </li>
+          <li class="flex items-center gap-2.5">
+            <Package aria-hidden="true" class="size-5 shrink-0 text-link" />
+            Small batches of 50–100
+          </li>
+        </ul>
+      </div>
+
+      <div class="hero-stage" data-hero-stage aria-hidden="true">
+        <div class="stage-inner">
+          <div class="risers">
+            {risers.map((r, i) => {
+              const Icon = icons[r.art];
+              return (
+                <span
+                  class="riser"
+                  style={`${tintStyle(r.tint)} --x:${r.x}; --y:${r.y}; --d:${i};`}
+                >
+                  <Icon stroke-width={1.6} />
+                </span>
+              );
+            })}
+          </div>
+
+          <div class="scene">
+            <div class="parcel">
+              <div class="face front">
+                <span class="tape-v"></span>
+                <span class="mark">SSZ</span>
+              </div>
+              <div class="face back"></div>
+              <div class="face right"></div>
+              <div class="face left"></div>
+              <div class="face bottom"></div>
+              <div class="inside"></div>
+              <div class="lid-hinge">
+                <div class="lid">
+                  <span class="tape-h"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="floor-shadow"></div>
+        </div>
+        <p class="scroll-hint">Scroll to open the box</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ── Scroll-driven values (defaults = final, fully open state) ───────── */
+  .hero-stage {
+    --ry: 24deg;
+    --lid: 104deg;
+    --rise: 1;
+    --s: clamp(140px, 40vw, 200px);
+    --h: calc(var(--s) * 0.72);
+    position: relative;
+  }
+
+  :global(.motion-ok) .hero-stage {
+    --ry: -34deg;
+    --lid: 0deg;
+    --rise: 0;
+  }
+
+  @media (min-width: 64rem) {
+    .hero-stage {
+      --s: clamp(200px, 18vw, 250px);
+    }
+  }
+
+  .stage-inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: calc(var(--s) * 1.12);
+    padding-bottom: 1.5rem;
+  }
+
+  /* ── The parcel (CSS 3D) ─────────────────────────────────────────────── */
+  .scene {
+    perspective: 1100px;
+    width: var(--s);
+    height: var(--h);
+  }
+
+  .parcel {
+    position: relative;
+    width: var(--s);
+    height: var(--h);
+    transform-style: preserve-3d;
+    transform: rotateX(-17deg) rotateY(var(--ry));
+  }
+
+  .face,
+  .inside,
+  .lid {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--s);
+  }
+
+  .face {
+    height: var(--h);
+    background: #2340f5;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  }
+
+  .front {
+    transform: translateZ(calc(var(--s) / 2));
+    background: linear-gradient(160deg, #3350ff, #2340f5 55%, #1d36d8);
+    display: grid;
+    place-items: center;
+  }
+
+  .back {
+    transform: rotateY(180deg) translateZ(calc(var(--s) / 2));
+    background: #1a2fc4;
+  }
+
+  .right {
+    transform: rotateY(90deg) translateZ(calc(var(--s) / 2));
+    background: linear-gradient(160deg, #1d36d8, #162aa8);
+  }
+
+  .left {
+    transform: rotateY(-90deg) translateZ(calc(var(--s) / 2));
+    background: #1a30c0;
+  }
+
+  .bottom {
+    height: var(--s);
+    transform: translateY(calc(var(--h) - var(--s) / 2)) rotateX(90deg);
+    background: #0f1f8a;
+  }
+
+  /* Dark inside, visible once the lid lifts. */
+  .inside {
+    height: var(--s);
+    transform: translateY(calc(var(--h) * 0.45 - var(--s) / 2)) rotateX(90deg);
+    background: radial-gradient(circle at 50% 50%, #0b1660, #070f45);
+  }
+
+  .lid-hinge {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--s);
+    height: 0;
+    transform-style: preserve-3d;
+    transform-origin: top center;
+    transform: translateZ(calc(var(--s) / -2)) rotateX(var(--lid));
+  }
+
+  .lid {
+    height: var(--s);
+    transform-origin: top center;
+    transform: rotateX(90deg);
+    background: linear-gradient(135deg, #4a64ff, #2f4bff 60%, #2340f5);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+  }
+
+  .tape-h {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 22%;
+    height: 100%;
+    transform: translateX(-50%);
+    background: rgb(255 184 0 / 0.92);
+  }
+
+  .tape-v {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 22%;
+    height: 34%;
+    transform: translateX(-50%);
+    background: rgb(255 184 0 / 0.92);
+  }
+
+  .mark {
+    margin-top: 18%;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: calc(var(--s) * 0.15);
+    letter-spacing: -0.03em;
+    color: rgb(255 255 255 / 0.92);
+  }
+
+  .floor-shadow {
+    width: calc(var(--s) * 1.35);
+    height: calc(var(--s) * 0.16);
+    margin-top: calc(var(--s) * 0.12);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(13 18 48 / 0.28), transparent);
+  }
+
+  :global([data-theme='dark']) .floor-shadow {
+    background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent);
+  }
+
+  /* ── Products rising out of the box ─────────────────────────────────── */
+  .risers {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--s) * 1.12 + var(--h) * 0.12);
+    width: 0;
+    height: 0;
+    z-index: 2;
+  }
+
+  .riser {
+    /* Each item starts a little later than the one before. */
+    --r: clamp(0, calc((var(--rise) - var(--d) * 0.07) / 0.58), 1);
+    position: absolute;
+    --size: calc(var(--s) * 0.24);
+    left: calc(var(--size) / -2);
+    top: calc(var(--size) / -2);
+    display: grid;
+    place-items: center;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 9999px;
+    background: var(--tint-bg);
+    color: var(--tint-ink);
+    box-shadow: var(--shadow);
+    opacity: min(1, calc(var(--r) * 2.5));
+    transform: translate3d(
+        calc(var(--x) * var(--s) * var(--r)),
+        calc(var(--y) * var(--s) * var(--r) + (1 - var(--r)) * var(--s) * 0.15),
+        0
+      )
+      scale(calc(0.45 + 0.55 * var(--r)));
+  }
+
+  .riser :global(svg) {
+    width: 52%;
+    height: 52%;
+  }
+
+  .scroll-hint {
+    display: none;
+  }
+
+  :global(.motion-ok) .scroll-hint {
+    display: block;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--muted);
+    opacity: calc(1 - var(--rise) * 4);
+  }
+
+  /* Headline safety net: if the reveal script never runs, show it anyway. */
+  :global(.motion-ok) .hero-title {
+    opacity: 0;
+    animation: hero-title-failsafe 0.01s linear 1.4s forwards;
+  }
+
+  @keyframes hero-title-failsafe {
+    to {
+      opacity: 1;
+    }
+  }
+</style>
+
+<script>
+  import { gsap } from '@/scripts/motion';
+  import type { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { SplitText } from 'gsap/SplitText';
+  import { motionAllowed } from '@/lib/motion';
+
+  gsap.registerPlugin(SplitText);
+
+  let mm: gsap.MatchMedia | null = null;
+
+  function initHero() {
+    const hero = document.querySelector<HTMLElement>('[data-hero]');
+    mm?.revert();
+    mm = null;
+    if (!hero || !motionAllowed()) return;
+
+    const stage = hero.querySelector<HTMLElement>('[data-hero-stage]');
+    const pin = hero.querySelector<HTMLElement>('[data-hero-pin]');
+    const title = hero.querySelector<HTMLElement>('[data-split]');
+    if (!stage || !pin) return;
+
+    // One-time headline reveal.
+    if (title) {
+      gsap.set(title, { opacity: 1, animation: 'none' });
+      const split = SplitText.create(title, { type: 'words', mask: 'words' });
+      gsap.from(split.words, {
+        yPercent: 105,
+        duration: 0.8,
+        ease: 'power3.out',
+        stagger: 0.05,
+        onComplete: () => split.revert(),
+      });
+    }
+
+    // Scroll progress (0 → 1) drives the box. When the Higgsfield frames
+    // arrive, draw frame = Math.round(progress * (frameCount - 1)) here.
+    const buildTimeline = (trigger: ScrollTrigger.Vars) => {
+      const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: trigger });
+      tl.to(stage, { '--ry': '24deg', duration: 0.4 }, 0)
+        .to(stage, { '--lid': '104deg', duration: 0.3, ease: 'power1.inOut' }, 0.28)
+        .to(stage, { '--rise': 1, duration: 0.45 }, 0.5);
+      return tl;
+    };
+
+    mm = gsap.matchMedia();
+    const header = document.querySelector<HTMLElement>('.site-header');
+
+    mm.add('(min-width: 64rem)', () => {
+      buildTimeline({
+        trigger: pin,
+        start: () => `top top+=${header?.offsetHeight ?? 0}`,
+        end: '+=110%',
+        pin: true,
+        scrub: 0.6,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+      });
+    });
+
+    mm.add('(max-width: 63.99rem)', () => {
+      // Phones and tablets: no pinning. The box opens as it scrolls through the screen.
+      buildTimeline({ trigger: stage, start: 'top 85%', end: 'bottom 55%', scrub: 0.5 });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initHero);
+  document.addEventListener('astro:before-swap', () => {
+    mm?.revert();
+    mm = null;
+  });
+</script>

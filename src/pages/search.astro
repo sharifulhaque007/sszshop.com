@@ -1,0 +1,77 @@
+---
+/**
+ * Search runs in the browser over the sample products (the list is small).
+ * TODO(backend): move to a real search when the catalogue lives in Supabase.
+ */
+import { Search } from '@lucide/astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ProductGrid from '@/components/product/ProductGrid.astro';
+import { products } from '@/data/products';
+---
+
+<BaseLayout title="Search" description="Search SSZ Shop products.">
+  <div class="container-page py-10 pb-20 sm:py-14">
+    <h1 class="text-4xl sm:text-5xl" data-search-title>
+      Search
+    </h1>
+    <form action="/search" method="get" role="search" class="mt-6 max-w-xl">
+      <label for="search-page-input" class="sr-only">
+        Search products
+      </label>
+      <div class="relative">
+        <Search
+          aria-hidden="true"
+          class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted"
+        />
+        <input
+          id="search-page-input"
+          name="q"
+          type="search"
+          placeholder="Try power bank, trimmer or perfume"
+          class="h-13 w-full rounded-full border border-line-strong bg-surface pr-4 pl-12 text-lg text-ink placeholder:text-muted focus:border-primary focus:outline-none"
+        />
+      </div>
+    </form>
+
+    <p class="mt-8 text-muted" data-search-summary aria-live="polite">
+      Showing all {products.length} products
+    </p>
+    <ProductGrid products={products} class="mt-6" />
+    <div data-search-empty hidden class="mt-6 max-w-md">
+      <p class="text-lg">Nothing matches that search.</p>
+      <p class="mt-1 text-muted">
+        Check the spelling, try a shorter word, or <a href="/c/trending">see what is trending</a>.
+      </p>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  function runSearch() {
+    const input = document.querySelector<HTMLInputElement>('#search-page-input');
+    if (!input) return;
+    const q = (new URLSearchParams(location.search).get('q') ?? '').trim();
+    input.value = q;
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+    const items = document.querySelectorAll<HTMLElement>('[data-search-item]');
+    let shown = 0;
+    items.forEach((li) => {
+      const text = li.dataset.searchItem ?? '';
+      const match = words.every((w) => text.includes(w));
+      li.hidden = !match;
+      if (match) shown += 1;
+    });
+    const summary = document.querySelector<HTMLElement>('[data-search-summary]');
+    const title = document.querySelector<HTMLElement>('[data-search-title]');
+    const empty = document.querySelector<HTMLElement>('[data-search-empty]');
+    if (summary) {
+      summary.textContent = q
+        ? `${shown} ${shown === 1 ? 'result' : 'results'} for “${q}”`
+        : `Showing all ${items.length} products`;
+    }
+    if (title) title.textContent = q ? `Results for “${q}”` : 'Search';
+    if (empty) empty.hidden = shown > 0;
+    if (q) document.title = `Results for “${q}” · SSZ Shop`;
+  }
+  document.addEventListener('astro:page-load', runSearch);
+</script>

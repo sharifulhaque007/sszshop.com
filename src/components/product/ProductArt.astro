@@ -1,0 +1,45 @@
+---
+/**
+ * TEMPORARY product image: a tinted tile with a simple line icon.
+ * When `product.image` is set (a real photo), replace this with <Image>.
+ */
+import { icons } from '@lucide/astro';
+import { tintStyle } from '@/data/categories';
+import type { Product } from '@/data/products';
+
+interface Props {
+  product: Product;
+  /** Icon size relative to the tile. */
+  size?: 'md' | 'lg';
+  class?: string;
+}
+
+const { product, size = 'md', class: className = '' } = Astro.props;
+const Icon = icons[product.art];
+---
+
+<div
+  class:list={[
+    'product-art relative isolate grid aspect-square place-items-center overflow-hidden bg-tint-bg text-tint-ink',
+    className,
+  ]}
+  style={tintStyle(product.category)}
+  role="img"
+  aria-label={`${product.name} (placeholder image)`}
+>
+  <span class="product-art-ring absolute rounded-full" aria-hidden="true"></span>
+  <Icon
+    aria-hidden="true"
+    stroke-width={1.25}
+    class:list={['relative', size === 'lg' ? 'size-[42%]' : 'size-[38%]']}
+  />
+</div>
+
+<style>
+  .product-art-ring {
+    width: 74%;
+    aspect-ratio: 1;
+    border: 1.5px dashed currentColor;
+    opacity: 0.22;
+  }
+</style>

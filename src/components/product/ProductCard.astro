@@ -1,0 +1,90 @@
+---
+import { Heart, Star } from '@lucide/astro';
+import ProductArt from './ProductArt.astro';
+import Price from './Price.astro';
+import StockBar from './StockBar.astro';
+import { LOW_STOCK_THRESHOLD } from '@/config/store';
+import { discountPercent } from '@/lib/price';
+import { productUrl, type Product } from '@/data/products';
+
+interface Props {
+  product: Product;
+  /** Card sits on the dark Flash Sale band. */
+  onBand?: boolean;
+  /** Heading level for the product name. */
+  headingLevel?: 'h2' | 'h3';
+  class?: string;
+}
+
+const { product: p, onBand = false, headingLevel = 'h3', class: className = '' } = Astro.props;
+const Heading = headingLevel;
+const off = discountPercent(p.price, p.compareAtPrice);
+const low = p.stock > 0 && p.stock <= LOW_STOCK_THRESHOLD;
+---
+
+<article
+  class:list={['product-card group relative flex h-full flex-col', className]}
+  data-product-id={p.id}
+>
+  <div class="relative overflow-hidden rounded-[var(--radius-lg)]">
+    <ProductArt
+      product={p}
+      class="transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+    />
+    <div class="pointer-events-none absolute top-2.5 left-2.5 flex flex-col items-start gap-1.5">
+      {low && (
+        <span class="rounded-full bg-marigold px-2.5 py-0.5 text-xs font-bold text-on-marigold">
+          Only {p.stock} left
+        </span>
+      )}
+      {off > 0 && (
+        <span class="rounded-full bg-surface px-2.5 py-0.5 text-xs font-bold text-ink shadow-sm">
+          {off}% off
+        </span>
+      )}
+    </div>
+    <button
+      type="button"
+      class="wishlist-toggle absolute top-2 right-2 z-10 inline-flex size-10 items-center justify-center rounded-full bg-surface/90 text-ink shadow-sm backdrop-blur hover:text-danger aria-pressed:text-danger"
+      aria-pressed="false"
+      aria-label={`Save ${p.name} to wishlist`}
+      data-wishlist-toggle={p.id}
+    >
+      <Heart aria-hidden="true" class="size-[1.15rem]" />
+    </button>
+  </div>
+
+  <div class="flex flex-1 flex-col pt-3">
+    <Heading
+      class:list={[
+        'font-sans text-[0.98rem] leading-snug font-semibold tracking-normal',
+        onBand ? 'text-on-band' : 'text-ink',
+      ]}
+    >
+      <a
+        href={productUrl(p)}
+        class="no-underline after:absolute after:inset-0 after:content-[''] hover:underline"
+      >
+        {p.name}
+      </a>
+    </Heading>
+    <p
+      class:list={[
+        'mt-1 flex items-center gap-1 text-[0.8rem]',
+        onBand ? 'text-muted-band' : 'text-muted',
+      ]}
+    >
+      <Star aria-hidden="true" class="size-3.5 fill-marigold text-marigold" />
+      <span>
+        <span class="sr-only">Rated </span>
+        {p.rating.toFixed(1)}
+      </span>
+      <span aria-hidden="true">({p.reviewCount})</span>
+      <span class="sr-only">from {p.reviewCount} reviews</span>
+    </p>
+    <div class="mt-2">
+      <Price price={p.price} compareAtPrice={p.compareAtPrice} onBand={onBand} />
+    </div>
+    <StockBar stock={p.stock} batchSize={p.batchSize} onBand={onBand} class="mt-auto pt-3" />
+  </div>
+</article>

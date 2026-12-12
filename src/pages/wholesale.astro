@@ -1,0 +1,39 @@
+---
+import { MessageCircle } from '@lucide/astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/layout/PageHeader.astro';
+import ProductGrid from '@/components/product/ProductGrid.astro';
+import { wholesaleProducts } from '@/data/products';
+import { store } from '@/config/store';
+
+const items = wholesaleProducts();
+---
+
+<BaseLayout
+  title="Wholesale"
+  description="Bulk cartons of our best sellers at reseller prices, for shops and online sellers in Bangladesh."
+>
+  <PageHeader
+    title="Wholesale"
+    intro="Our best sellers by the carton, at reseller prices. Free delivery inside Dhaka."
+  />
+  <section class="container-page py-10" aria-label="Wholesale cartons">
+    <ProductGrid products={items} />
+  </section>
+  <section class="container-page pb-20">
+    <div class="flex flex-col gap-4 rounded-[var(--radius-lg)] bg-surface p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+      <div>
+        <h2 class="text-2xl">Need a bigger or mixed order?</h2>
+        <p class="mt-1 text-muted">Tell us what you need and we will send a price within a day.</p>
+      </div>
+      <a
+        href="/contact"
+        class="inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-primary px-6 font-semibold text-on-primary no-underline hover:bg-primary-hover"
+      >
+        <MessageCircle aria-hidden="true" class="size-5" />
+        Ask for a quote
+      </a>
+    </div>
+    <p class="mt-4 text-sm text-muted">Or call us on {store.phone}.</p>
+  </section>
+</BaseLayout>

@@ -1,0 +1,100 @@
+---
+/** Full-bleed dark band: Flash Sale products with a live countdown. */
+import { Timer } from '@lucide/astro';
+import ProductCard from '@/components/product/ProductCard.astro';
+import { flashSaleProducts } from '@/data/products';
+
+const items = flashSaleProducts().slice(0, 4);
+---
+
+<section class="flash-band bg-band py-14 text-on-band sm:py-20" aria-labelledby="flash-heading">
+  <div class="container-page">
+    <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <div>
+        <h2 id="flash-heading" class="text-3xl text-on-band sm:text-5xl">
+          Flash sale
+        </h2>
+        <p class="mt-2 max-w-md text-muted-band">
+          Lowest prices of the batch, until the clock runs out or the stock does.
+        </p>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <Timer aria-hidden="true" class="hidden size-6 text-marigold sm:block" />
+        <div data-countdown role="timer" aria-live="off" aria-label="Time left in the flash sale">
+          <p class="sr-only" data-countdown-text>
+            Ends at midnight tonight
+          </p>
+          <ol class="flex items-start gap-2" aria-hidden="true">
+            {[
+              ['h', 'hours'],
+              ['m', 'minutes'],
+              ['s', 'seconds'],
+            ].map(([unit, label]) => (
+              <li class="flex flex-col items-center">
+                <span
+                  class="block min-w-[3.25rem] rounded-[var(--radius)] bg-marigold px-2 py-1.5 text-center font-display text-3xl leading-none font-extrabold text-on-marigold tabular-nums"
+                  data-countdown-unit={unit}
+                >
+                  --
+                </span>
+                <span class="mt-1.5 text-xs text-muted-band">{label}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <ul class="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-5 lg:grid-cols-4">
+      {items.map((p) => (
+        <li>
+          <ProductCard product={p} onBand />
+        </li>
+      ))}
+    </ul>
+
+    <a
+      href="/flash-sale"
+      class="mt-10 inline-flex h-12 items-center rounded-full bg-marigold px-6 font-semibold text-on-marigold no-underline hover:brightness-95"
+    >
+      See every flash sale deal
+    </a>
+  </div>
+</section>
+
+<script>
+  import { flashSaleEndsAt, pad2, timeLeft } from '@/lib/countdown';
+
+  let timer: number | undefined;
+
+  function start() {
+    window.clearInterval(timer);
+    const root = document.querySelector<HTMLElement>('[data-countdown]');
+    if (!root) return;
+    const units = {
+      h: root.querySelector<HTMLElement>('[data-countdown-unit="h"]'),
+      m: root.querySelector<HTMLElement>('[data-countdown-unit="m"]'),
+      s: root.querySelector<HTMLElement>('[data-countdown-unit="s"]'),
+    };
+    const text = root.querySelector<HTMLElement>('[data-countdown-text]');
+    let end = flashSaleEndsAt();
+
+    const tick = () => {
+      let left = timeLeft(end);
+      if (left.done) {
+        end = flashSaleEndsAt();
+        left = timeLeft(end);
+      }
+      if (units.h) units.h.textContent = pad2(left.hours);
+      if (units.m) units.m.textContent = pad2(left.minutes);
+      if (units.s) units.s.textContent = pad2(left.seconds);
+      if (text) text.textContent = `${left.hours} hours and ${left.minutes} minutes left`;
+    };
+    tick();
+    timer = window.setInterval(tick, 1000);
+  }
+
+  document.addEventListener('astro:page-load', start);
+  document.addEventListener('astro:before-swap', () => window.clearInterval(timer));
+</script>

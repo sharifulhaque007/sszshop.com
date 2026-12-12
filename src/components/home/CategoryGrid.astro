@@ -1,0 +1,85 @@
+---
+/**
+ * "Shop by category": where the products from the open box settle.
+ * Each tile is tinted by its category and shows how many items it holds.
+ */
+import {
+  BadgePercent,
+  Baby,
+  Boxes,
+  CookingPot,
+  Flame,
+  Scissors,
+  Smartphone,
+  SprayCan,
+} from '@lucide/astro';
+import { categories, tintStyle, type CategorySlug } from '@/data/categories';
+import { productsInCategory } from '@/data/products';
+
+/** First two and last two tiles are wide: 4 + 4 + 4 cells on a 4-column grid. */
+const isWide = (i: number) => i < 2 || i >= categories.length - 2;
+
+const iconFor: Record<CategorySlug, typeof Flame> = {
+  trending: Flame,
+  gadgets: Smartphone,
+  kitchen: CookingPot,
+  baby: Baby,
+  grooming: Scissors,
+  perfume: SprayCan,
+  wholesale: Boxes,
+  'flash-sale': BadgePercent,
+};
+---
+
+<section class="container-page py-14 sm:py-20" aria-labelledby="categories-heading">
+  <div class="flex items-end justify-between gap-4">
+    <h2 id="categories-heading" class="text-3xl sm:text-4xl">
+      Shop by category
+    </h2>
+  </div>
+  <ul class="mt-7 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+    {categories.map((c, i) => {
+      const Icon = iconFor[c.slug];
+      const count = productsInCategory(c.slug).length;
+      return (
+        <li class:list={[isWide(i) && 'col-span-2']}>
+          <a
+            href={c.href}
+            class:list={[
+              'cat-tile group relative flex h-full flex-col justify-between overflow-hidden rounded-[var(--radius-lg)] bg-tint-bg p-4 text-tint-ink no-underline sm:p-5',
+              isWide(i) ? 'min-h-36 sm:min-h-48' : 'min-h-36 sm:min-h-40',
+            ]}
+            style={tintStyle(c.slug)}
+          >
+            <Icon
+              aria-hidden="true"
+              stroke-width={1.4}
+              class:list={[
+                'absolute -right-3 -bottom-3 opacity-25 transition-transform duration-500 group-hover:-rotate-6',
+                isWide(i) ? 'size-28 sm:size-40' : 'size-24',
+              ]}
+            />
+            <span class="relative text-sm font-semibold opacity-90">
+              {count} {count === 1 ? 'item' : 'items'}
+            </span>
+            <span class="relative">
+              <span
+                class:list={[
+                  'block font-display leading-tight font-bold tracking-tight',
+                  isWide(i) ? 'text-2xl sm:text-3xl' : 'text-lg sm:text-xl',
+                ]}
+              >
+                {c.name}
+              </span>
+              {isWide(i) && (
+                <span class="mt-1.5 hidden max-w-xs text-[0.95rem] leading-snug opacity-90 sm:block">
+                  {c.description}
+                </span>
+              )}
+            </span>
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+</section>

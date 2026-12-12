@@ -1,57 +1,72 @@
 ---
-/**
- * TEMPORARY homepage for the foundation step. The "open box" scroll story,
- * trending rail, flash sale band and wholesale block replace this next.
- */
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { categories, tintStyle } from '@/data/categories';
+import OpenBoxHero from '@/components/home/OpenBoxHero.astro';
+import CategoryGrid from '@/components/home/CategoryGrid.astro';
+import TrendingRail from '@/components/home/TrendingRail.astro';
+import FlashSaleBand from '@/components/home/FlashSaleBand.astro';
+import WholesaleBlock from '@/components/home/WholesaleBlock.astro';
+import ProductCard from '@/components/product/ProductCard.astro';
+import { products } from '@/data/products';
+
+// "New in this batch": a mix across categories (sample rule: not wholesale, not trending).
+const newIn = products.filter((p) => !p.wholesale && !p.trending).slice(0, 8);
+
+const steps = [
+  { title: 'Order online', body: 'Add what you like to the cart. No account or card needed.' },
+  { title: 'We call to confirm', body: 'Our team calls you to check the order and address.' },
+  { title: 'Your parcel ships', body: 'Inside Dhaka in 1–2 days, the rest of the country in 2–4.' },
+  { title: 'Pay when it arrives', body: 'Open the box, check it, then pay the rider in cash.' },
+];
 ---
 
 <BaseLayout>
-  <section class="container-page pt-12 pb-10 sm:pt-20">
-    <p class="inline-flex items-center gap-2 rounded-full bg-marigold px-3 py-1 text-sm font-semibold text-on-marigold">
-      New batch landing soon
-    </p>
-    <h1 class="mt-5 max-w-3xl text-[2.6rem] leading-[1.02] font-extrabold tracking-[-0.035em] sm:text-6xl lg:text-7xl">
-      Every order is a parcel worth opening.
-    </h1>
-    <p class="mt-5 max-w-xl text-lg text-muted">
-      We bring trending gadgets, kitchen helpers, baby essentials, grooming kits and perfume from
-      China in small batches, and deliver them anywhere in Bangladesh. Pay when it arrives.
-    </p>
-    <div class="mt-8 flex flex-wrap gap-3">
-      <a
-        href="/c/trending"
-        class="inline-flex h-12 items-center rounded-full bg-primary px-6 font-semibold text-on-primary no-underline hover:bg-primary-hover"
-      >
-        Shop what is trending
-      </a>
-      <a
-        href="/flash-sale"
-        class="inline-flex h-12 items-center rounded-full border border-line-strong bg-surface px-6 font-semibold text-ink no-underline hover:border-ink"
-      >
-        See the flash sale
+  <OpenBoxHero />
+  <CategoryGrid />
+  <TrendingRail />
+  <FlashSaleBand />
+
+  <section class="container-page py-14 sm:py-20" aria-labelledby="new-heading">
+    <div class="flex items-end justify-between gap-4">
+      <div>
+        <h2 id="new-heading" class="text-3xl sm:text-4xl">
+          New in this batch
+        </h2>
+        <p class="mt-2 text-muted">Just unpacked. Small quantities, so they go quickly.</p>
+      </div>
+      <a href="/search" class="shrink-0 font-semibold text-link">
+        Browse everything
       </a>
     </div>
-  </section>
-
-  <section class="container-page pb-8" aria-labelledby="categories-heading">
-    <h2 id="categories-heading" class="text-2xl sm:text-3xl">
-      Shop by category
-    </h2>
-    <ul class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-      {categories.map((c) => (
+    <ul class="mt-8 grid grid-cols-2 gap-x-4 gap-y-9 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4">
+      {newIn.map((p) => (
         <li>
-          <a
-            href={c.href}
-            class="flex h-full min-h-32 flex-col justify-between rounded-[var(--radius-lg)] bg-tint-bg p-4 text-tint-ink no-underline transition-transform hover:-translate-y-0.5 sm:p-5"
-            style={tintStyle(c.slug)}
-          >
-            <span class="font-display text-lg leading-tight font-bold sm:text-xl">{c.name}</span>
-            <span class="mt-3 text-sm leading-snug opacity-90">{c.description}</span>
-          </a>
+          <ProductCard product={p} />
         </li>
       ))}
     </ul>
+  </section>
+
+  <WholesaleBlock />
+
+  <section class="border-t border-line bg-surface py-14 sm:py-20" aria-labelledby="how-heading">
+    <div class="container-page">
+      <h2 id="how-heading" class="text-3xl sm:text-4xl">
+        How ordering works
+      </h2>
+      <ol class="mt-9 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        {steps.map((s, i) => (
+          <li class="relative">
+            <span
+              class="inline-flex size-10 items-center justify-center rounded-full bg-primary font-display text-lg font-bold text-on-primary"
+              aria-hidden="true"
+            >
+              {i + 1}
+            </span>
+            <h3 class="mt-4 font-sans text-lg font-semibold tracking-normal">{s.title}</h3>
+            <p class="mt-1.5 text-muted">{s.body}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
   </section>
 </BaseLayout>

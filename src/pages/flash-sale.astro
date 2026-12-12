@@ -1,0 +1,23 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/layout/PageHeader.astro';
+import ProductGrid from '@/components/product/ProductGrid.astro';
+import { flashSaleProducts } from '@/data/products';
+
+const items = flashSaleProducts();
+---
+
+<BaseLayout
+  title="Flash sale"
+  description="Time-limited prices on this batch. When the clock or the stock runs out, the deal ends."
+>
+  <PageHeader
+    band
+    title="Flash sale"
+    intro="Lowest prices of the batch. New deals every night at midnight."
+  />
+  <section class="container-page py-10 pb-20" aria-label="Flash sale products">
+    <p class="mb-6 text-muted">{items.length} deals running now</p>
+    <ProductGrid products={items} />
+  </section>
+</BaseLayout>

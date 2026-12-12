@@ -1,0 +1,45 @@
+---
+/** Horizontal scroll rail of trending products (swipe on phones). */
+import ProductCard from '@/components/product/ProductCard.astro';
+import { trendingProducts } from '@/data/products';
+
+const items = trendingProducts();
+---
+
+<section class="py-12 sm:py-16" aria-labelledby="trending-heading">
+  <div class="container-page flex items-end justify-between gap-4">
+    <div>
+      <h2 id="trending-heading" class="text-3xl sm:text-4xl">
+        Trending this week
+      </h2>
+      <p class="mt-2 text-muted">The pieces going fastest from the current batch.</p>
+    </div>
+    <a href="/c/trending" class="shrink-0 font-semibold text-link">
+      See all trending
+    </a>
+  </div>
+
+  <div
+    class="rail mt-7 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 sm:gap-5"
+    role="region"
+    aria-label="Trending products, scroll sideways for more"
+  >
+    {items.map((p) => (
+      <div class="w-[46%] shrink-0 snap-start xs:w-[40%] sm:w-[30%] lg:w-[23%] xl:w-[19%]">
+        <ProductCard product={p} />
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .rail {
+    /* Line up the first card with the page edge and let the last one peek. */
+    padding-inline: max(var(--page-pad), calc((100% - 90rem) / 2 + var(--page-pad)));
+    scroll-padding-inline: max(var(--page-pad), calc((100% - 90rem) / 2 + var(--page-pad)));
+    scrollbar-width: thin;
+  }
+  .rail:focus-visible {
+    outline-offset: -4px;
+  }
+</style>

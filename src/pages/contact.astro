@@ -1,0 +1,133 @@
+---
+/**
+ * Contact page. Store details come from src/config/store.ts.
+ * TODO(backend): send the message form to email or Supabase.
+ */
+import { Clock, Mail, MapPin, MessageCircle, Phone } from '@lucide/astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/layout/PageHeader.astro';
+import { store } from '@/config/store';
+
+const field =
+  'mt-1.5 w-full rounded-[var(--radius)] border border-line-strong bg-surface px-4 text-ink placeholder:text-muted focus:border-primary focus:outline-none';
+
+const ways = [
+  { icon: Phone, label: 'Call us', value: store.phone, href: `tel:${store.phone}` },
+  { icon: MessageCircle, label: 'WhatsApp', value: store.whatsapp, href: null },
+  { icon: Mail, label: 'Email', value: store.email, href: `mailto:${store.email}` },
+  { icon: MapPin, label: 'Address', value: store.address, href: null },
+  { icon: Clock, label: 'Hours', value: store.hours, href: null },
+];
+---
+
+<BaseLayout title="Contact us" description="Call, message or email SSZ Shop.">
+  <PageHeader
+    title="Contact us"
+    intro="Questions about an order, a product or wholesale prices? We reply within a day."
+  />
+
+  <div class="container-page grid gap-12 py-10 pb-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+    <ul class="space-y-5">
+      {ways.map((w) => (
+        <li class="flex gap-4">
+          <span class="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-2 text-link">
+            <w.icon aria-hidden="true" class="size-5" />
+          </span>
+          <div>
+            <p class="text-sm text-muted">{w.label}</p>
+            {w.href ? (
+              <a href={w.href} class="text-lg font-semibold text-ink">
+                {w.value}
+              </a>
+            ) : (
+              <p class="text-lg font-semibold">{w.value}</p>
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+
+    <form
+      class="max-w-xl space-y-5 rounded-[var(--radius-lg)] bg-surface p-6 sm:p-8"
+      data-contact-form
+      novalidate
+    >
+      <h2 class="text-2xl">Send us a message</h2>
+      <div>
+        <label for="c-name" class="font-semibold">
+          Your name
+        </label>
+        <input
+          id="c-name"
+          name="name"
+          type="text"
+          autocomplete="name"
+          class={`${field} h-12`}
+          required
+        />
+      </div>
+      <div>
+        <label for="c-phone" class="font-semibold">
+          Mobile number
+        </label>
+        <input
+          id="c-phone"
+          name="phone"
+          type="tel"
+          inputmode="numeric"
+          autocomplete="tel"
+          placeholder="01XXXXXXXXX"
+          class={`${field} h-12`}
+          required
+        />
+      </div>
+      <div>
+        <label for="c-message" class="font-semibold">
+          Message
+        </label>
+        <textarea
+          id="c-message"
+          name="message"
+          rows="5"
+          class={`${field} py-3`}
+          required
+        ></textarea>
+      </div>
+      <button
+        type="submit"
+        class="h-12 rounded-full bg-primary px-8 font-semibold text-on-primary hover:bg-primary-hover"
+      >
+        Send message
+      </button>
+      <p role="status" aria-live="polite" data-contact-status></p>
+    </form>
+  </div>
+</BaseLayout>
+
+<script>
+  import { bdPhoneError } from '@/lib/phone';
+
+  function bindContact() {
+    const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+    if (!form || form.dataset.bound) return;
+    form.dataset.bound = 'true';
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const status = form.querySelector<HTMLElement>('[data-contact-status]');
+      const name = form.querySelector<HTMLInputElement>('#c-name')?.value.trim();
+      const message = form.querySelector<HTMLTextAreaElement>('#c-message')?.value.trim();
+      const problem = !name
+        ? 'Please enter your name.'
+        : (bdPhoneError(form.querySelector<HTMLInputElement>('#c-phone')?.value ?? '') ??
+          (!message ? 'Please write your message.' : null));
+      if (status) {
+        status.className = problem ? 'text-danger' : 'text-success';
+        // TODO(backend): send the message. Until then, ask people to call or WhatsApp.
+        status.textContent =
+          problem ??
+          'Thanks. Messages are not connected yet, so please call or WhatsApp us for now.';
+      }
+    });
+  }
+  document.addEventListener('astro:page-load', bindContact);
+</script>

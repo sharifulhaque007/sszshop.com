@@ -1,0 +1,49 @@
+---
+import { LOW_STOCK_THRESHOLD } from '@/config/store';
+
+interface Props {
+  stock: number;
+  batchSize: number;
+  /** Dark band (Flash Sale) uses light text. */
+  onBand?: boolean;
+  class?: string;
+}
+
+const { stock, batchSize, onBand = false, class: className = '' } = Astro.props;
+const fill = batchSize > 0 ? Math.min(1, Math.max(0, stock / batchSize)) : 0;
+const low = stock > 0 && stock <= LOW_STOCK_THRESHOLD;
+const label = stock > 0 ? `${stock} of ${batchSize} left in this batch` : 'Sold out in this batch';
+---
+
+<div class:list={['stock-bar', className]}>
+  <div
+    class:list={['h-1.5 overflow-hidden rounded-full', onBand ? 'bg-white/15' : 'bg-line']}
+    role="meter"
+    aria-valuemin="0"
+    aria-valuemax={batchSize}
+    aria-valuenow={stock}
+    aria-label={label}
+  >
+    <div
+      class:list={[
+        'stock-fill h-full origin-left rounded-full',
+        low ? 'bg-marigold' : onBand ? 'bg-on-band' : 'bg-link',
+      ]}
+      style={`--fill: ${fill}`}
+      data-reveal
+    ></div>
+  </div>
+  <p class:list={['mt-1.5 text-[0.8rem] leading-tight', onBand ? 'text-muted-band' : 'text-muted']}>
+    {label}
+  </p>
+</div>
+
+<style>
+  .stock-fill {
+    transform: scaleX(var(--fill));
+    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  :global(.motion-ok) .stock-fill:not(.is-in) {
+    transform: scaleX(0);
+  }
+</style>
