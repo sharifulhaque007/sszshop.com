@@ -6,9 +6,9 @@
  * prices, stock and descriptions are all placeholders. Edit or replace them
  * here; every page reads from this one file.
  *
- * Images: `image` is null until you have real photos. While it is null, the
- * site draws a tinted placeholder tile with a simple line icon (`art`).
- * When you add a photo, put it in `src/assets/products/` and set `image`.
+ * Photos: put a photo named after the product's slug in src/assets/products/
+ * (e.g. cordless-hair-clipper.jpg) and it is used everywhere automatically.
+ * Until then the site draws a tinted placeholder tile with a line icon (`art`).
  * ============================================================================
  */
 import type { CategorySlug } from './categories';
@@ -66,8 +66,6 @@ export interface Product {
   reviewCount: number;
   shortDescription: string;
   features: string[];
-  /** Real photo path, or null to use the placeholder art. */
-  image: string | null;
   art: ProductArt;
   trending?: boolean;
   flashSale?: boolean;
@@ -96,7 +94,6 @@ export const products: Product[] = [
       'Digital battery level display',
       'Weighs 380 g, about the size of a phone',
     ],
-    image: null,
     art: 'BatteryCharging',
     trending: true,
   },
@@ -119,7 +116,6 @@ export const products: Product[] = [
       'Two-way audio: listen and speak',
       'Records to a memory card (up to 128 GB)',
     ],
-    image: null,
     art: 'Cctv',
     flashSale: true,
     trending: true,
@@ -143,7 +139,6 @@ export const products: Product[] = [
       'Works with every phone up to 7 inches',
       'Rechargeable, about 8 hours per charge',
     ],
-    image: null,
     art: 'ScanFace',
     trending: true,
   },
@@ -166,7 +161,6 @@ export const products: Product[] = [
       'Hands-free calls with built-in mic',
       'About 10 hours of music per charge',
     ],
-    image: null,
     art: 'Speaker',
   },
   {
@@ -188,7 +182,6 @@ export const products: Product[] = [
       '3,000 mAh battery, about 8 hours of use',
       'Small enough for a wallet pocket',
     ],
-    image: null,
     art: 'Router',
     flashSale: true,
   },
@@ -211,7 +204,6 @@ export const products: Product[] = [
       'Wall mount or stands on a shelf',
       'Runs on two AA batteries',
     ],
-    image: null,
     art: 'Wind',
   },
 
@@ -235,7 +227,6 @@ export const products: Product[] = [
       'Pull cord: no batteries or charging',
       'Comes apart for easy washing',
     ],
-    image: null,
     art: 'Carrot',
     trending: true,
   },
@@ -258,7 +249,6 @@ export const products: Product[] = [
       'Removable cup for easy cleaning',
       'Safety lock: only runs with the lid on',
     ],
-    image: null,
     art: 'Coffee',
   },
   {
@@ -280,7 +270,6 @@ export const products: Product[] = [
       'Steamer tray included',
       'Cool-touch handle and glass lid',
     ],
-    image: null,
     art: 'CookingPot',
     flashSale: true,
     trending: true,
@@ -303,7 +292,6 @@ export const products: Product[] = [
       'Label stickers in English and Bangla',
       'Airtight lids keep spices fresh',
     ],
-    image: null,
     art: 'LayoutGrid',
   },
   {
@@ -325,7 +313,6 @@ export const products: Product[] = [
       'Rubber base stays put on the counter',
       'Fits in a drawer',
     ],
-    image: null,
     art: 'Slice',
   },
   {
@@ -347,7 +334,6 @@ export const products: Product[] = [
       'Microwave and dishwasher safe',
       'Heat-resistant handles',
     ],
-    image: null,
     art: 'Soup',
   },
 
@@ -371,7 +357,6 @@ export const products: Product[] = [
       'USB rechargeable, cordless',
       'Food-grade, BPA-free materials',
     ],
-    image: null,
     art: 'Milk',
     flashSale: true,
   },
@@ -394,7 +379,6 @@ export const products: Product[] = [
       'For ages 4 and up',
       'Makes a ready-to-give gift',
     ],
-    image: null,
     art: 'Palette',
     trending: true,
   },
@@ -417,7 +401,6 @@ export const products: Product[] = [
       'Stylus included',
       'Battery lasts months',
     ],
-    image: null,
     art: 'PenLine',
   },
   {
@@ -439,7 +422,6 @@ export const products: Product[] = [
       'Microwave and freezer safe',
       'Five pieces in soft colours',
     ],
-    image: null,
     art: 'Baby',
   },
 
@@ -463,7 +445,6 @@ export const products: Product[] = [
       'LED battery display',
       'Washable blade head',
     ],
-    image: null,
     art: 'Scissors',
     trending: true,
   },
@@ -485,7 +466,6 @@ export const products: Product[] = [
       'Waterproof, rinse under the tap',
       'Travel lock and pouch included',
     ],
-    image: null,
     art: 'Zap',
   },
   {
@@ -507,7 +487,6 @@ export const products: Product[] = [
       'Leak-proof cap',
       'Works with any hair oil',
     ],
-    image: null,
     art: 'Brush',
   },
   {
@@ -528,7 +507,6 @@ export const products: Product[] = [
       'Rinse clean under the tap',
       'Runs on one AA battery',
     ],
-    image: null,
     art: 'Ear',
   },
 
@@ -552,7 +530,6 @@ export const products: Product[] = [
       'Lasts 6–8 hours on skin',
       'Arrives in a gift box',
     ],
-    image: null,
     art: 'Gift',
     trending: true,
   },
@@ -574,7 +551,6 @@ export const products: Product[] = [
       'Lasts 4–6 hours on skin',
       'Gift box with ribbon',
     ],
-    image: null,
     art: 'Flower2',
     flashSale: true,
   },
@@ -596,7 +572,6 @@ export const products: Product[] = [
       'Leak-proof aluminium shell',
       'Window shows how much is left',
     ],
-    image: null,
     art: 'SprayCan',
   },
   {
@@ -617,7 +592,6 @@ export const products: Product[] = [
       'Light enough for daily use',
       'Alcohol-free formula',
     ],
-    image: null,
     art: 'Droplets',
   },
 
@@ -641,7 +615,6 @@ export const products: Product[] = [
       'Zip coin pocket',
       'RFID-blocking lining',
     ],
-    image: null,
     art: 'Wallet',
     trending: true,
   },
@@ -664,7 +637,6 @@ export const products: Product[] = [
       'Counter shows steps and calories',
       'Holds up to 120 kg',
     ],
-    image: null,
     art: 'Footprints',
     flashSale: true,
   },
@@ -688,7 +660,6 @@ export const products: Product[] = [
       'Free delivery inside Dhaka',
       'Mixed colours on request',
     ],
-    image: null,
     art: 'Package',
     wholesale: { minQuantity: 20, unitPrice: 1390 },
   },
@@ -710,7 +681,6 @@ export const products: Product[] = [
       'Free delivery inside Dhaka',
       'Display stand available',
     ],
-    image: null,
     art: 'PackageOpen',
     wholesale: { minQuantity: 24, unitPrice: 650 },
   },
@@ -733,7 +703,6 @@ export const products: Product[] = [
       'Six-month replacement warranty',
       'Invoice for your business',
     ],
-    image: null,
     art: 'Boxes',
     wholesale: { minQuantity: 10, unitPrice: 1290 },
   },
@@ -755,7 +724,6 @@ export const products: Product[] = [
       'Free delivery inside Dhaka',
       'Repeat orders at the same price for 30 days',
     ],
-    image: null,
     art: 'Wallet',
     wholesale: { minQuantity: 12, unitPrice: 950 },
   },

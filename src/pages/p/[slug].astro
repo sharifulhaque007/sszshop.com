@@ -1,5 +1,6 @@
 ---
 import type { GetStaticPaths } from 'astro';
+import { getImage } from 'astro:assets';
 import { Banknote, Check, Heart, RotateCcw, ShoppingBag, Star, Truck } from '@lucide/astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ProductArt from '@/components/product/ProductArt.astro';
@@ -10,6 +11,7 @@ import { getCategory, tintStyle } from '@/data/categories';
 import { products, productUrl, type Product } from '@/data/products';
 import { LOW_STOCK_THRESHOLD, store } from '@/config/store';
 import { formatTaka } from '@/lib/price';
+import { productPhoto } from '@/lib/photos';
 
 export const getStaticPaths = (() =>
   products.map((p) => ({
@@ -27,6 +29,12 @@ const related = products.filter((x) => x.category === p.category && x.id !== p.i
 const maxQty = Math.max(1, Math.min(p.stock, 99));
 const low = p.stock > 0 && p.stock <= LOW_STOCK_THRESHOLD;
 
+// Share/search image: the real photo when there is one, else the site image.
+const photo = productPhoto(p.slug);
+const shareImage = photo
+  ? (await getImage({ src: photo, width: 1200, format: 'jpg' })).src
+  : '/og-image.png';
+
 // Product structured data for search engines.
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -35,7 +43,7 @@ const jsonLd = {
   description: p.shortDescription,
   sku: p.id,
   brand: { '@type': 'Brand', name: store.name },
-  image: new URL('/og-image.png', Astro.site).toString(),
+  image: new URL(shareImage, Astro.site).toString(),
   aggregateRating: {
     '@type': 'AggregateRating',
     ratingValue: p.rating,
@@ -51,7 +59,7 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout title={p.name} description={p.shortDescription}>
+<BaseLayout title={p.name} description={p.shortDescription} image={shareImage}>
   <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} slot="head" />
   <div class="container-page pt-6 pb-16 sm:pt-10">
     <nav aria-label="Breadcrumb" class="text-sm text-muted">
@@ -78,8 +86,15 @@ const jsonLd = {
 
     <div class="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-14">
       <div data-main-art={p.id}>
-        <ProductArt product={p} size="lg" class="main-art rounded-[var(--radius-xl,1.5rem)]" />
-        <p class="mt-3 text-center text-sm text-muted">Real product photos are coming soon.</p>
+        <ProductArt
+          product={p}
+          size="lg"
+          priority
+          class="main-art rounded-[var(--radius-xl,1.5rem)]"
+        />
+        {!photo && (
+          <p class="mt-3 text-center text-sm text-muted">Real product photos are coming soon.</p>
+        )}
       </div>
 
       <div>

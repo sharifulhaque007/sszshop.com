@@ -1,39 +1,70 @@
 ---
 /**
- * TEMPORARY product image: a tinted tile with a simple line icon.
- * When `product.image` is set (a real photo), replace this with <Image>.
+ * Product picture.
+ * - If a photo exists at src/assets/products/<slug>.(jpg|png|webp|avif), it is
+ *   shown, resized and compressed by Astro (see src/lib/photos.ts).
+ * - Otherwise a TEMPORARY placeholder: a tinted tile with a simple line icon.
  */
+import { Image } from 'astro:assets';
 import { icons } from '@lucide/astro';
 import { tintStyle } from '@/data/categories';
 import type { Product } from '@/data/products';
+import { productPhoto } from '@/lib/photos';
 
 interface Props {
   product: Product;
-  /** Icon size relative to the tile. */
+  /** md: product cards. lg: the big picture on the product page. */
   size?: 'md' | 'lg';
+  /** Load right away (use for the main picture above the fold). */
+  priority?: boolean;
   class?: string;
 }
 
-const { product, size = 'md', class: className = '' } = Astro.props;
+const { product, size = 'md', priority = false, class: className = '' } = Astro.props;
+const photo = productPhoto(product.slug);
 const Icon = icons[product.art];
+const sizes =
+  size === 'lg'
+    ? '(min-width: 64rem) 40rem, 100vw'
+    : '(min-width: 80rem) 18rem, (min-width: 64rem) 22vw, (min-width: 40rem) 30vw, 46vw';
 ---
 
-<div
-  class:list={[
-    'product-art relative isolate grid aspect-square place-items-center overflow-hidden bg-tint-bg text-tint-ink',
-    className,
-  ]}
-  style={tintStyle(product.category)}
-  role="img"
-  aria-label={`${product.name} (placeholder image)`}
->
-  <span class="product-art-ring absolute rounded-full" aria-hidden="true"></span>
-  <Icon
-    aria-hidden="true"
-    stroke-width={1.25}
-    class:list={['relative', size === 'lg' ? 'size-[42%]' : 'size-[38%]']}
-  />
-</div>
+{photo ? (
+  <div
+    class:list={[
+      'product-art relative isolate aspect-square overflow-hidden bg-tint-bg',
+      className,
+    ]}
+    style={tintStyle(product.category)}
+  >
+    <Image
+      src={photo}
+      alt={product.name}
+      widths={size === 'lg' ? [480, 720, 960, 1280] : [240, 360, 480, 640]}
+      sizes={sizes}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : 'auto'}
+      class="size-full object-cover"
+    />
+  </div>
+) : (
+  <div
+    class:list={[
+      'product-art relative isolate grid aspect-square place-items-center overflow-hidden bg-tint-bg text-tint-ink',
+      className,
+    ]}
+    style={tintStyle(product.category)}
+    role="img"
+    aria-label={`${product.name} (placeholder image)`}
+  >
+    <span class="product-art-ring absolute rounded-full" aria-hidden="true" />
+    <Icon
+      aria-hidden="true"
+      stroke-width={1.25}
+      class:list={['relative', size === 'lg' ? 'size-[42%]' : 'size-[38%]']}
+    />
+  </div>
+)}
 
 <style>
   .product-art-ring {

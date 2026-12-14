@@ -3,6 +3,7 @@
  * "Shop by category": where the products from the open box settle.
  * Each tile is tinted by its category and shows how many items it holds.
  */
+import { Image } from 'astro:assets';
 import {
   BadgePercent,
   Baby,
@@ -15,6 +16,7 @@ import {
 } from '@lucide/astro';
 import { categories, tintStyle, type CategorySlug } from '@/data/categories';
 import { productsInCategory } from '@/data/products';
+import { categoryPhoto } from '@/lib/photos';
 
 /** First two and last two tiles are wide: 4 + 4 + 4 cells on a 4-column grid. */
 const isWide = (i: number) => i < 2 || i >= categories.length - 2;
@@ -41,24 +43,40 @@ const iconFor: Record<CategorySlug, typeof Flame> = {
     {categories.map((c, i) => {
       const Icon = iconFor[c.slug];
       const count = productsInCategory(c.slug).length;
+      const photo = categoryPhoto(c.slug);
       return (
         <li class:list={[isWide(i) && 'col-span-2']}>
           <a
             href={c.href}
             class:list={[
               'cat-tile group relative flex h-full flex-col justify-between overflow-hidden rounded-[var(--radius-lg)] bg-tint-bg p-4 text-tint-ink no-underline sm:p-5',
-              isWide(i) ? 'min-h-36 sm:min-h-48' : 'min-h-36 sm:min-h-40',
+              isWide(i) ? 'min-h-40 sm:min-h-48' : 'min-h-36 sm:min-h-40',
             ]}
             style={tintStyle(c.slug)}
           >
-            <Icon
-              aria-hidden="true"
-              stroke-width={1.4}
-              class:list={[
-                'absolute -right-3 -bottom-3 opacity-25 transition-transform duration-500 group-hover:-rotate-6',
-                isWide(i) ? 'size-28 sm:size-40' : 'size-24',
-              ]}
-            />
+            {photo ? (
+              <Image
+                src={photo}
+                alt=""
+                widths={[160, 240, 320, 480]}
+                sizes={
+                  isWide(i) ? '(min-width: 40rem) 10rem, 6rem' : '(min-width: 40rem) 7rem, 5rem'
+                }
+                class:list={[
+                  'cat-photo absolute top-3 right-3 rotate-3 rounded-[var(--radius)] object-cover shadow-md ring-4 ring-surface transition-transform duration-500 group-hover:rotate-0 sm:top-4 sm:right-4',
+                  isWide(i) ? 'size-24 sm:size-40' : 'size-20 sm:size-28',
+                ]}
+              />
+            ) : (
+              <Icon
+                aria-hidden="true"
+                stroke-width={1.4}
+                class:list={[
+                  'absolute -right-3 -bottom-3 opacity-25 transition-transform duration-500 group-hover:-rotate-6',
+                  isWide(i) ? 'size-28 sm:size-40' : 'size-24',
+                ]}
+              />
+            )}
             <span class="relative text-sm font-semibold opacity-90">
               {count} {count === 1 ? 'item' : 'items'}
             </span>
